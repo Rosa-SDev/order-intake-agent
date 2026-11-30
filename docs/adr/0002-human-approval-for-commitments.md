@@ -37,7 +37,11 @@ never promise the same cookie, and returns to the batch if the owner rejects the
 ## Consequences
 
 - Positive: no reservation, debt or payment exists without a human decision; misreadings
-  are caught before they cost money; the audit trail shows who approved what.
+  are caught before they cost money.
+- The audit trail that records who approved what is not part of this decision's first
+  implementation: phase 1 enforces which state transitions are legal, never who requested
+  them. The trail is implemented in phase 3, together with the agent that makes the
+  question of "who asked" meaningful.
 - Negative: the owner still has to review drafts, so the system reduces bookkeeping work
   rather than removing her from the loop. Held stock from unattended drafts can block sales.
 - How we will know if this was wrong: if most drafts are approved without changes, low-risk
