@@ -10,7 +10,13 @@ CLAUDE.local.md
 
 # Maven
 target/
-!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Spring Initializr leftovers
+HELP.md
 
 # IntelliJ IDEA
 .idea/

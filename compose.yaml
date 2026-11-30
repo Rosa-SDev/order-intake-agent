@@ -1,0 +1,16 @@
+# Local development database only. These credentials are not secrets and are never
+# used outside a developer machine; see README for how the application picks them up.
+services:
+  postgres:
+    image: 'postgres:18-alpine'
+    environment:
+      - 'POSTGRES_DB=order_intake'
+      - 'POSTGRES_USER=order_intake'
+      - 'POSTGRES_PASSWORD=order_intake'
+    ports:
+      - '5432:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U order_intake -d order_intake']
+      interval: 5s
+      timeout: 5s
+      retries: 10

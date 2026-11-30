@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: order-intake-agent
+  jpa:
+    # Flyway owns the schema. Hibernate only verifies that the entities match it.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    locations: classpath:db/migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
