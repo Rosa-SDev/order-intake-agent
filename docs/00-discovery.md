@@ -16,8 +16,8 @@
   - 2026: a single flavor (Vanilla with chocolate chips) at COP 7,000.
 - **Customers:** students and staff on campus; many are friends or acquaintances.
 - **Channels:** an Instagram profile with a WhatsApp link; most orders arrive on WhatsApp.
-- **Volume:** one batch of **18–25 cookies** per sales week; one or two sales weeks per month.
-  A batch is sold over one or more days until it runs out.
+- **Volume:** one batch of **18–25 cookies** per sales week; one to three sales weeks per month.
+  A batch is sold over one or more days until it runs out or is no longer fresh.
 - **Operating window:** class hours, 9:00–18:00, while the owner is also attending classes.
 
 ## 2. Current process (as-is)
@@ -30,6 +30,9 @@
    - **Pickup:** she tells the customer where she is and the customer comes to her.
 5. The customer pays in **cash** or by **instant bank transfer** using a payment key.
 6. If the batch is not sold out that day, she keeps selling it on the following days of the week.
+7. Reservations are tracked informally: phone notes, the WhatsApp chat itself, or memory.
+8. If a customer cancels or cannot buy, the owner releases the cookie and offers it to someone else.
+9. Cookies still unsold when they are no longer fresh are taken home and written off.
 
 ### Example messages (synthetic)
 
@@ -69,14 +72,16 @@ complete orders.
 - Customers who reserve and do not show up.
 - Messages without quantity, time or place.
 - Credit sales that are paid days later, or not at all.
-- Unsold cookies at the end of the sales week.
+- Unsold cookies that are no longer fresh: written off, a direct loss.
 
 ## 5. Pain points
 
 - **Credit sales ("fiado"):** friends asked to pay later; there was no reliable record
   of who owed how much.
-- **Unsold stock:** some batches were not sold out, with no data on which days or
-  times sold better.
+- **Unsold stock:** some batches were not sold out before losing freshness, with no data
+  on which days or times sold better.
+- **Scattered records:** reservations lived in phone notes, chats or memory, with no single
+  view of what was reserved, delivered or paid.
 - **Attention while in class:** replies, reservations and payment checks happened between
   classes, so details were easy to lose in long chats.
 
@@ -103,6 +108,7 @@ on memory or on scrolling through chats. An LLM is justified for exactly one ste
   and quantity.
 - **Safety:** 0 reservations confirmed or credit sales accepted without owner approval.
 - **No overselling:** reserved quantity never exceeds the batch.
+- **Write-off visibility:** cookies written off per batch are recorded, so unsold stock can be measured.
 - **Debt visibility:** every credit sale has a customer, amount and date, and the
   outstanding total can be queried at any time.
 
@@ -114,6 +120,5 @@ on memory or on scrolling through chats. An LLM is justified for exactly one ste
 
 ## 9. Open questions
 
-- How were reservations recorded before (notes app, memory, chat only)?
-- What happened to unsold cookies at the end of the week?
-- Should a no-show release the reserved cookie automatically after a time limit?
+- How many days is a cookie sellable after baking? (Defines when a batch expires.)
+- Should the system suggest releasing a reservation, or only the owner releases it? (Today: only the owner.)
