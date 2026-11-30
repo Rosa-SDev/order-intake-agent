@@ -201,6 +201,48 @@ class ReservationTest {
 			assertThat(reservation.getStatus()).isEqualTo(from);
 		}
 
+		@Test
+		void isAllowedWhenTheCustomerOnlyAgreedToPayLater() {
+			Reservation reservation = aReservationIn(ReservationStatus.DRAFT);
+			reservation.updatePayment(PaymentMethod.CASH, PaymentStatus.CREDIT);
+
+			reservation.reject();
+
+			assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.REJECTED);
+		}
+
+		@Test
+		void isRejectedWhenTheMoneyWasAlreadyReceived() {
+			Reservation reservation = aReservationIn(ReservationStatus.DRAFT);
+			reservation.updatePayment(PaymentMethod.TRANSFER, PaymentStatus.PAID);
+
+			assertThatExceptionOfType(DomainRuleViolationException.class).isThrownBy(reservation::reject)
+					.withMessageContaining("refund the money");
+
+			assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.DRAFT);
+			assertThat(reservation.getPaymentStatus()).isEqualTo(PaymentStatus.PAID);
+		}
+
+		@Test
+		void succeedsOnceTheRefundIsRecorded() {
+			Reservation reservation = aReservationIn(ReservationStatus.DRAFT);
+			reservation.updatePayment(PaymentMethod.TRANSFER, PaymentStatus.PAID);
+
+			reservation.updatePayment(PaymentMethod.TRANSFER, PaymentStatus.PENDING);
+			reservation.reject();
+
+			assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.REJECTED);
+		}
+
+		@Test
+		void reportsTheIllegalTransitionRatherThanThePayment() {
+			Reservation paidAndDelivered = aReservationIn(ReservationStatus.DELIVERED);
+			paidAndDelivered.updatePayment(PaymentMethod.TRANSFER, PaymentStatus.PAID);
+
+			assertThatExceptionOfType(DomainRuleViolationException.class).isThrownBy(paidAndDelivered::reject)
+					.withMessageContaining("cannot become REJECTED");
+		}
+
 	}
 
 	@Nested

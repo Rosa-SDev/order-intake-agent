@@ -125,9 +125,17 @@ public class Reservation {
 		transitionTo(ReservationStatus.CONFIRMED);
 	}
 
-	/** The owner rejects the draft; the held units go back to the batch. */
+	/**
+	 * The owner rejects the draft; the held units go back to the batch.
+	 *
+	 * <p>A paid reservation cannot be rejected, for the same reason it cannot be released:
+	 * the record would show money received for a sale that never happened, and payment can
+	 * no longer be corrected once the reservation is rejected.
+	 */
 	public void reject() {
-		transitionTo(ReservationStatus.REJECTED);
+		requireTransitionTo(ReservationStatus.REJECTED);
+		requireNotAlreadyPaid("rejected");
+		this.status = ReservationStatus.REJECTED;
 	}
 
 	/**
@@ -153,10 +161,7 @@ public class Reservation {
 	 */
 	public void release() {
 		requireTransitionTo(ReservationStatus.RELEASED);
-		if (this.paymentStatus == PaymentStatus.PAID) {
-			throw new DomainRuleViolationException(
-					"a paid reservation cannot be released: refund the money and set the payment back to PENDING first");
-		}
+		requireNotAlreadyPaid("released");
 		this.status = ReservationStatus.RELEASED;
 	}
 
@@ -201,6 +206,18 @@ public class Reservation {
 	/** What this reservation is worth, at the price frozen when it was created. */
 	public BigDecimal total() {
 		return this.unitPriceAtReservation.multiply(BigDecimal.valueOf(this.quantity));
+	}
+
+	/**
+	 * Guards the two transitions that end a reservation without a sale. Neither may keep
+	 * money that was already received, because {@link #updatePayment} is closed in both
+	 * end states and the record would stay wrong with no way to fix it.
+	 */
+	private void requireNotAlreadyPaid(String operation) {
+		if (this.paymentStatus == PaymentStatus.PAID) {
+			throw new DomainRuleViolationException("a paid reservation cannot be " + operation
+					+ ": refund the money and set the payment back to PENDING first");
+		}
 	}
 
 	private void transitionTo(ReservationStatus next) {
