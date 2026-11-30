@@ -3,6 +3,9 @@ CLAUDE.md
 CLAUDE.local.md
 .claude/
 
+# Local study notes (not part of the project)
+notas/
+
 # Secrets
 .env
 *.env
