@@ -15,4 +15,5 @@ person approves it.
 
 - [Discovery](docs/00-discovery.md)
 - [Project plan](docs/plan.md)
+- [Domain model](docs/domain-model.md)
 - [Architecture Decision Records](docs/adr/)
