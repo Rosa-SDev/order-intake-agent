@@ -1,0 +1,28 @@
+# Local AI-assistant config (not part of the project)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+
+# Secrets
+.env
+*.env
+!.env.example
+
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
