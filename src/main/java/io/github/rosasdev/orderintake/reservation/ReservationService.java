@@ -192,6 +192,16 @@ public class ReservationService {
 		return this.reservations.findByStatus(status);
 	}
 
+	/** Units of a product that can be promised today, over every batch still sellable. */
+	@Transactional(readOnly = true)
+	public int sellableUnits(Long productId) {
+		LocalDate today = today();
+		return this.batches.findByProductId(productId).stream()
+				.filter(batch -> !batch.isExpiredOn(today))
+				.mapToInt(this::availableUnits)
+				.sum();
+	}
+
 	/**
 	 * Units of the batch nobody has been promised yet, per business rule 1.
 	 *

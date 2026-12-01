@@ -110,3 +110,30 @@ anticipate. Architecture-level ones get their own ADR; the rest are listed here.
   arrives.
 - **`OrderDraft` does not look at stock.** Availability is decided when the reservation is
   created, under the lock phase 1 added; an earlier check could be out of date.
+
+### Phase 3
+
+The shape of the agent is [ADR-0005](adr/0005-agent-with-gated-tools.md). The domain model
+keeps describing the deterministic core; what this phase adds around it is listed here.
+
+- **Two tables outside the domain model.** `reservation_event` is the audit trail ADR-0002
+  announced. `inbound_message` keeps each message and what became of it, which is what lets
+  the owner see the original text next to a draft.
+- **The audit trail says OWNER or AGENT, not who.** The API has no authentication, so there
+  is no identity to record. Naming people needs a login, and with it a dependency.
+- **New endpoints.** `POST /api/messages`, `GET /api/messages?open=true` (the inbox),
+  `GET /api/messages/{id}`, `POST /api/messages/{id}/clarifications`,
+  `POST /api/messages/{id}/resolve`, `GET /api/approvals` and
+  `GET /api/reservations/{id}/events`.
+- **Approving is the phase 1 `/confirm`.** A second way to confirm would be a second place to
+  enforce the same rule. `GET /api/approvals` is what was missing.
+- **A message closes by itself only with its draft.** Everything else waits for `/resolve`,
+  and a message cannot be resolved while its draft waits, so no stock stays held unseen.
+- **The agent takes the batch that expires first and can cover the whole order.** A message
+  never names a batch. An order is not split, because a reservation belongs to one batch, and
+  an order nothing can cover goes to the owner, who may offer fewer.
+- **A clarification is sent to its message, not guessed from the conversation.** The answer is
+  added to the original text and the whole is interpreted again. After two questions a person
+  takes over.
+- **Place and time without a way of handover are not stored on the draft.** A reservation
+  records them together with the fulfillment; the owner still reads them in the message.

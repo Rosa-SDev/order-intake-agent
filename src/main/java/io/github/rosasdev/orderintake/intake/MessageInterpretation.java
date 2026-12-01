@@ -69,6 +69,12 @@ public record MessageInterpretation(
 		timeWindow = blankToNull(timeWindow);
 	}
 
+	/** The same message with another reading of the flavor and quantity. */
+	public MessageInterpretation withOrder(String product, Integer quantity) {
+		return new MessageInterpretation(this.intent, product, quantity, this.fulfillment, this.location,
+				this.timeWindow, this.paymentMethod, this.creditRequested);
+	}
+
 	private static String blankToNull(String text) {
 		return (text == null || text.isBlank()) ? null : text.strip();
 	}

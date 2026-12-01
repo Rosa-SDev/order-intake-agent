@@ -30,14 +30,27 @@ class MessageController {
 
 	private final MessageService messages;
 
-	MessageController(MessageService messages) {
+	private final MessageHandler handler;
+
+	MessageController(MessageService messages, MessageHandler handler) {
 		this.messages = messages;
+		this.handler = handler;
 	}
 
+	/**
+	 * Stores the message and handles it. Answers 201 whatever comes of it, even with no
+	 * model: the message is stored, and its status says who has to act next.
+	 */
 	@PostMapping("/api/messages")
 	ResponseEntity<MessageResponse> receive(@Valid @RequestBody ReceiveMessageRequest request) {
-		InboundMessage message = this.messages.receive(request.customerId(), request.text());
+		InboundMessage message = this.handler.receive(request.customerId(), request.text());
 		return ResponseEntity.created(URI.create("/api/messages/" + message.getId())).body(MessageResponse.of(message));
+	}
+
+	/** What the customer answered when asked. 409 if the message is not waiting for it. */
+	@PostMapping("/api/messages/{id}/clarifications")
+	MessageResponse clarify(@PathVariable Long id, @Valid @RequestBody ClarifyRequest request) {
+		return MessageResponse.of(this.handler.clarify(id, request.text()));
 	}
 
 	/** Lists every message, or only the open ones, which are the owner's inbox. */
@@ -69,6 +82,9 @@ class MessageController {
 
 	record ReceiveMessageRequest(@NotNull Long customerId,
 			@NotBlank @Size(max = InboundMessage.MAX_LENGTH) String text) {
+	}
+
+	record ClarifyRequest(@NotBlank @Size(max = InboundMessage.MAX_LENGTH) String text) {
 	}
 
 	record MessageResponse(Long id, Long customerId, String customerAlias, String text, String clarifications,

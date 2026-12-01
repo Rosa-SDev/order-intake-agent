@@ -36,6 +36,11 @@ public class IntakeService {
 		return new Intake(interpretation, draft);
 	}
 
+	/** Checks a reading of an order against the catalog, with no model involved. */
+	public OrderDraft check(MessageInterpretation interpretation) {
+		return OrderDraftAssembler.assemble(interpretation, this.products.findAll());
+	}
+
 	/**
 	 * A message that was understood.
 	 *
