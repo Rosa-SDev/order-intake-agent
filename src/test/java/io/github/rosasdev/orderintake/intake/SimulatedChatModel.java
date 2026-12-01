@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.function.Function;
 
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.model.ChatModel;
@@ -17,18 +18,24 @@ import org.springframework.ai.chat.prompt.Prompt;
  */
 class SimulatedChatModel implements ChatModel {
 
-	private final Deque<String> answers;
+	private final Function<Prompt, String> answers;
 
 	private final List<Prompt> prompts = new ArrayList<>();
 
 	SimulatedChatModel(String... answers) {
-		this.answers = new ArrayDeque<>(List.of(answers));
+		Deque<String> remaining = new ArrayDeque<>(List.of(answers));
+		this.answers = prompt -> (remaining.size() > 1) ? remaining.poll() : remaining.peek();
+	}
+
+	/** Answers according to what it is asked. */
+	SimulatedChatModel(Function<Prompt, String> answers) {
+		this.answers = answers;
 	}
 
 	@Override
 	public ChatResponse call(Prompt prompt) {
 		this.prompts.add(prompt);
-		String answer = (this.answers.size() > 1) ? this.answers.poll() : this.answers.peek();
+		String answer = this.answers.apply(prompt);
 		return new ChatResponse(List.of(new Generation(new AssistantMessage(answer))));
 	}
 
