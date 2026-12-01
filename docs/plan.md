@@ -7,7 +7,7 @@ Each phase ends with working, tested code and commits that can be explained line
 | 0. Discovery & design | Understand the process before choosing technology | `00-discovery.md` complete; ADR-0001 and ADR-0002 written |
 | 1. Domain & REST API (no AI) | Catalog, stock and orders with deterministic rules | **Done.** CRUD endpoints, Flyway migrations V1-V3, 278 unit + integration tests pass against PostgreSQL |
 | 2. LLM extraction | Free text → structured `OrderDraft` | **Done.** Structured output validated; 36 synthetic messages evaluated, 94.4% with intent and quantity both right ([report](evaluation-report.md)) |
-| 3. Agent with tools + human approval | Model calls tools; orders stay `DRAFT` until approved | Tools validated with Bean Validation; clarification flow for unknown products; approval endpoint |
+| 3. Agent with tools + human approval | Model calls tools; orders stay `DRAFT` until approved | **In progress.** Tools validated with Bean Validation, clarification flow, approvals with the original message and audit trail (done); one run of the agent against the real model (pending: needs an API key) |
 | 4. MCP server | Expose read-only tools to MCP clients | Pending orders queryable from an MCP client |
 | 5. Delivery | Make it easy to run and evaluate | Docker Compose, GitHub Actions CI, README with diagram, eval results, limitations, demo GIF |
 
@@ -62,6 +62,27 @@ Carried into later phases:
   the approval step has to show the original message next to the draft.
 - The message with an instruction to the model was read as `OTHER`, so its order was
   missed. Nothing was granted, but a message that is not an order must still reach a person.
+
+## Phase 3 outcome
+
+Messages are stored, read and acted on with tools; drafts wait for the owner next to the
+original text, and everything else reaches the inbox with a reason. All of it is tested with
+a scripted model. What those tests cannot show is whether the provider accepts the tools and
+how the model chooses among them, so the phase closes with a run of:
+
+```
+GEMINI_API_KEY=... ./mvnw test -Dtest=AgentEvaluationTest -Deval=true
+```
+
+One known risk for that run: the `gemini` profile asks for JSON answers on every call, which
+some models refuse to combine with tools. If this one does, messages go to the owner as
+`MODEL_UNAVAILABLE`, the profile has to change, and the extraction has to be measured again,
+because it was measured with that setting.
+
+Carried into later phases:
+
+- The owner's identity: the audit trail cannot name people without a login.
+- A message interrupted halfway stays `RECEIVED`. It is in the inbox, but nothing retries it.
 
 ## Design decisions made outside the original plan
 
