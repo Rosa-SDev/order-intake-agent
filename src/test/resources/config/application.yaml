@@ -1,0 +1,3 @@
+# Read on top of the application.yaml of the application, not instead of it. Not a secret.
+order-intake:
+  api-key: key-of-the-tests-and-nothing-else-0000

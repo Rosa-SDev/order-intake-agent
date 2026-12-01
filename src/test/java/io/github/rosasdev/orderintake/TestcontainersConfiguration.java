@@ -3,6 +3,7 @@ package io.github.rosasdev.orderintake;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
@@ -14,6 +15,7 @@ import org.testcontainers.utility.DockerImageName;
  * these annotations, so they also share one cached context and therefore one container.
  */
 @TestConfiguration(proxyBeanMethods = false)
+@Import(ApiClientConfiguration.class)
 public class TestcontainersConfiguration {
 
 	@Bean

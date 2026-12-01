@@ -29,7 +29,11 @@ spring:
           prompt: false
           completion: false
 
-# There is no login, so only this machine can reach the application. SERVER_ADDRESS overrides it.
+# Sent in X-API-Key on every request to /api; see docs/adr/0007. Empty refuses to start.
+order-intake:
+  api-key: ${ORDER_INTAKE_API_KEY:}
+
+# Nobody logs in, so only this machine can reach the application. SERVER_ADDRESS overrides it.
 server:
   address: 127.0.0.1
 

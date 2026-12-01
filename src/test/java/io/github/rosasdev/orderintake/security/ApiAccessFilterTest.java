@@ -1,0 +1,51 @@
+package io.github.rosasdev.orderintake.security;
+
+import io.modelcontextprotocol.server.transport.ServerHttpHeaderValidator;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
+import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatNoException;
+
+/** Without a usable key the application must not start, rather than leave the API open. */
+class ApiAccessFilterTest {
+
+	@ParameterizedTest
+	@NullAndEmptySource
+	@ValueSource(strings = { "                                        ", "change-me",
+			"0123456789012345678901234567890" })
+	void refusesToStartWithoutAUsableKey(String key) {
+		assertThatExceptionOfType(IllegalStateException.class)
+				.isThrownBy(() -> new ApiAccessFilter(key, ServerHttpHeaderValidator.NOOP))
+				.withMessage("ORDER_INTAKE_API_KEY must be set to a key of at least 32 characters");
+	}
+
+	@Test
+	void acceptsAKeyOfTheMinimumLength() {
+		assertThatNoException()
+				.isThrownBy(() -> new ApiAccessFilter("0".repeat(32), ServerHttpHeaderValidator.NOOP));
+	}
+
+	/** Reads only the configuration of the application, not the one that gives the tests a key. */
+	@Test
+	void takesTheKeyFromTheEnvironmentVariable() {
+		WebApplicationContextRunner application = new WebApplicationContextRunner()
+				.withInitializer(new ConfigDataApplicationContextInitializer())
+				.withUserConfiguration(RequestSourceConfiguration.class, ApiAccessConfiguration.class)
+				.withPropertyValues("spring.config.location=classpath:/application.yaml");
+
+		application.withPropertyValues("ORDER_INTAKE_API_KEY=" + "0".repeat(32))
+				.run(context -> assertThat(context).hasNotFailed());
+		application.withPropertyValues("ORDER_INTAKE_API_KEY=")
+				.run(context -> assertThat(context).getFailure()
+						.rootCause()
+						.hasMessageContaining("ORDER_INTAKE_API_KEY"));
+	}
+
+}

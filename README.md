@@ -13,9 +13,11 @@ person approves it.
 
 ## Asking about pending orders from an MCP client
 
-Start the application (Java 21 and Docker required):
+Start the application (Java 21 and Docker required). The key is any secret of at least 32
+characters, and every request to `/api` sends it in `X-API-Key`:
 
 ```
+export ORDER_INTAKE_API_KEY=$(openssl rand -hex 32)
 ./mvnw spring-boot:run
 ```
 
@@ -27,8 +29,8 @@ read a configuration like this one:
 ```
 
 Then ask which orders are waiting for approval. The tools only read: approving is done with
-`POST /api/reservations/{id}/confirm`. The server answers only to this machine, and has no login,
-so do not publish it to a network.
+`POST /api/reservations/{id}/confirm`. The server answers only to this machine and does not
+ask for the key, so do not publish it to a network.
 
 If port 5432 is taken, this uses a throwaway database instead, which starts empty:
 
