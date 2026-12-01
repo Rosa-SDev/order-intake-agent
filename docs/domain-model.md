@@ -61,6 +61,7 @@ Any other transition is rejected with a domain error.
 | `GET` | `/api/customers/{id}/debt` | Outstanding credit |
 | `POST` / `GET` | `/api/reservations` | Create (as `DRAFT`) and list |
 | `POST` | `/api/reservations/{id}/confirm` · `/reject` · `/deliver` · `/release` | State transitions |
+| `PATCH` | `/api/reservations/{id}/fulfillment` | Arrange delivery or pickup, place and time |
 | `PATCH` | `/api/reservations/{id}/payment` | Update payment method and status |
 
 ## Code structure

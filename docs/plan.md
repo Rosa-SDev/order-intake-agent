@@ -60,8 +60,7 @@ anticipate. Architecture-level ones get their own ADR; the rest are listed here.
   endpoint such a reservation could never be delivered through the API. It is a separate
   `PATCH` rather than extra fields on `/deliver` because the handover is agreed before it
   happens, and rather than a general `PATCH` on the reservation because quantity, price and
-  status must not be editable. The domain model table is left as approved; this entry is
-  the record of the addition.
+  status must not be editable. The domain model table now lists it.
 
 ### Phase 2
 

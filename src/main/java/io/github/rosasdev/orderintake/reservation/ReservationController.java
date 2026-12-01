@@ -98,9 +98,8 @@ class ReservationController {
 	/**
 	 * Records where and when the handover happens.
 	 *
-	 * <p>Not in the draft API table in {@code docs/domain-model.md}, but delivering
-	 * requires the fulfillment to be arranged, so without this endpoint a reservation could
-	 * never be delivered through the API.
+	 * <p>Delivering requires the fulfillment to be arranged, so without this endpoint a
+	 * reservation created without it could never be delivered through the API.
 	 */
 	@PatchMapping("/{id}/fulfillment")
 	ReservationResponse arrangeFulfillment(@PathVariable Long id,
