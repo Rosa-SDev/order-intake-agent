@@ -9,7 +9,7 @@ Each phase ends with working, tested code and commits that can be explained line
 | 2. LLM extraction | Free text → structured `OrderDraft` | **Done.** Structured output validated; 36 synthetic messages evaluated, 94.4% with intent and quantity both right ([report](evaluation-report.md)) |
 | 3. Agent with tools + human approval | Model calls tools; orders stay `DRAFT` until approved | **Done.** Tools validated with Bean Validation, clarification flow, approvals with the original message, audit trail; the agent handled 10 of 10 messages as expected with the real model ([report](agent-evaluation-report.md)) |
 | 4. MCP server | Expose read-only tools to MCP clients | **Done.** Four read-only tools, writes refused by the database; pending orders queried from a real MCP client |
-| 5. Delivery | Make it easy to run and evaluate | Docker Compose, GitHub Actions CI, README with diagram, eval results, limitations, demo GIF |
+| 5. Delivery | Make it easy to run and evaluate | **Done, except the GIF.** One command starts everything, CI runs the tests and the demo on every push, README with diagram, results and limitations. The GIF needs the model key: `scripts/record-demo.sh` |
 
 ## Planned ADRs
 
@@ -106,6 +106,23 @@ Carried into later phases:
 - The container of phase 5 has to set `SERVER_ADDRESS=0.0.0.0` and publish its port on loopback
   only.
 
+## Phase 5 outcome
+
+The pending of phase 4 is closed first: every path under `/api` needs a key and a local caller that
+is not a web page ([ADR-0007](adr/0007-api-key-for-the-rest-api.md)).
+
+- Automated: a test walks every endpoint without the key, and with the filter mapped elsewhere that
+  test fails. Every push also builds the image, starts the stack from nothing and runs the demo,
+  which fails if a confirmation gets through without the key or with an `Origin`.
+- By hand, once, on 2026-12-01: thirteen spellings of `/api/products` against the real server (double
+  slashes, path parameters, encoded letters, `..`) gave no way around the filter. The port of the
+  container listens on 127.0.0.1 only, the process is not root, and the key is not in the logs.
+- The demo ran here and in CI with the model off. With the model on, only the evaluations of phases
+  2 and 3 have run; recording the GIF will be the first time the demo uses it.
+
+Not done, and known: the owner still has no identity, `/mcp` asks for no key, and nothing retries an
+interrupted message. The README lists the rest.
+
 ## Design decisions made outside the original plan
 
 Decisions taken during implementation that the plan, the domain model and the ADRs did not
@@ -195,3 +212,25 @@ The shape of the agent is [ADR-0005](adr/0005-agent-with-gated-tools.md). The
   class of the bean, so the proxy of a `@Transactional` one would hide them.
 - **Times are given in the business zone, as text.** A model would repeat a UTC hour as if it
   were local.
+
+### Phase 5
+
+- **The application does not start without a key of 32 characters or more.** A default would be
+  public, and an empty key meaning "open" would be found out too late. The tests have their own
+  key, in a file that running the application by hand overrides.
+- **`compose.yaml` is the whole application; the development database moved to
+  `compose.dev.yaml`.** A reviewer runs `docker compose up` before reading anything. A Compose
+  profile in one file was discarded: Spring Boot reads that file too, and would fail on the required
+  key of a service it does not start.
+- **The development database listens on loopback.** It listened on every interface with a
+  published password.
+- **A Dockerfile instead of buildpacks.** Building with nothing but Docker is the point, and
+  buildpacks need Java and Maven first.
+- **The model turns on when there is a Gemini key.** One variable instead of a key plus a profile
+  that has to agree with it.
+- **The demo is a script that checks what it shows.** The same file is the demo, the smoke test of CI
+  and what the GIF records, so none of them can go stale alone.
+- **CI uses no secrets.** The evaluation with the real model stays on demand, as ADR-0004 says; a
+  key in Actions would spend the free quota on every push.
+- **The GIF is recorded inside a container and refuses to start with the model off.** Nothing to
+  install, and a recording of the fallback path would misrepresent the project.
