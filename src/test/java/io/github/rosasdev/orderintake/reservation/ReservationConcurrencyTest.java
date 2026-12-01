@@ -97,6 +97,7 @@ class ReservationConcurrencyTest {
 
 	@AfterEach
 	void cleanUp() {
+		this.jdbcTemplate.update("DELETE FROM inbound_message");
 		this.jdbcTemplate.update("DELETE FROM reservation_event");
 		this.jdbcTemplate.update("DELETE FROM reservation");
 		this.jdbcTemplate.update("DELETE FROM batch");

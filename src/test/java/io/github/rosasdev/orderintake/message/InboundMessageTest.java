@@ -1,0 +1,155 @@
+package io.github.rosasdev.orderintake.message;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+
+import io.github.rosasdev.orderintake.batch.Batch;
+import io.github.rosasdev.orderintake.customer.Customer;
+import io.github.rosasdev.orderintake.intake.Intent;
+import io.github.rosasdev.orderintake.product.Product;
+import io.github.rosasdev.orderintake.reservation.Reservation;
+import io.github.rosasdev.orderintake.shared.DomainRuleViolationException;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+
+class InboundMessageTest {
+
+	private static final Instant NOW = Instant.parse("2026-12-01T15:00:00Z");
+
+	private final Customer customer = new Customer("Customer A", null);
+
+	private final InboundMessage message = new InboundMessage(this.customer, " me guardas unas ", NOW);
+
+	private Reservation aReservation() {
+		LocalDate day = LocalDate.of(2026, 12, 1);
+		Batch batch = new Batch(new Product("Vainilla con chips", new BigDecimal("7000")), day, day.plusDays(2), 20);
+		return new Reservation(batch, this.customer, 2, NOW);
+	}
+
+	@Test
+	void startsReceivedAndOpen() {
+		assertThat(this.message.getStatus()).isEqualTo(MessageStatus.RECEIVED);
+		assertThat(this.message.getText()).isEqualTo("me guardas unas");
+		assertThat(this.message.isOpen()).isTrue();
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "", "  " })
+	void refusesBlankText(String text) {
+		assertThatIllegalArgumentException().isThrownBy(() -> new InboundMessage(this.customer, text, NOW));
+	}
+
+	@Test
+	void refusesTextLongerThanTheInterpreterAccepts() {
+		assertThatIllegalArgumentException()
+				.isThrownBy(() -> new InboundMessage(this.customer, "x".repeat(InboundMessage.MAX_LENGTH + 1), NOW));
+	}
+
+	@Test
+	void staysOpenWhileItsDraftWaitsAndClosesWhenItIsDecided() {
+		Reservation reservation = aReservation();
+		this.message.drafted(reservation);
+		assertThat(this.message.isOpen()).isTrue();
+
+		reservation.reject();
+
+		assertThat(this.message.isOpen()).isFalse();
+	}
+
+	@Test
+	void cannotBeResolvedWhileItsDraftWaits() {
+		this.message.drafted(aReservation());
+
+		assertThatExceptionOfType(DomainRuleViolationException.class).isThrownBy(() -> this.message.resolve(NOW))
+				.withMessageContaining("confirm or reject");
+	}
+
+	/** An order misread as a question must not vanish because it got an answer. */
+	@Test
+	void staysOpenAfterBeingAnsweredUntilAPersonResolvesIt() {
+		this.message.understoodAs(Intent.PRICE, false);
+		this.message.answered("Vainilla con chips: $7.000");
+		assertThat(this.message.isOpen()).isTrue();
+
+		this.message.resolve(NOW);
+
+		assertThat(this.message.isOpen()).isFalse();
+		assertThatExceptionOfType(DomainRuleViolationException.class).isThrownBy(() -> this.message.resolve(NOW));
+	}
+
+	@ParameterizedTest
+	@EnumSource(ReviewReason.class)
+	void staysOpenWhenLeftToTheOwner(ReviewReason reason) {
+		this.message.leaveToOwner(reason);
+
+		assertThat(this.message.getReviewReason()).isEqualTo(reason);
+		assertThat(this.message.isOpen()).isTrue();
+	}
+
+	@Test
+	void addsTheCustomersAnswerToWhatIsInterpreted() {
+		this.message.askCustomer("¿Cuántas?");
+		assertThat(this.message.getStatus()).isEqualTo(MessageStatus.AWAITING_CUSTOMER);
+
+		this.message.clarify("dos");
+
+		assertThat(this.message.getStatus()).isEqualTo(MessageStatus.RECEIVED);
+		assertThat(this.message.getSuggestedReply()).isNull();
+		assertThat(this.message.getText()).isEqualTo("me guardas unas");
+		assertThat(this.message.fullText()).isEqualTo("me guardas unas\nAclaración del cliente: dos");
+	}
+
+	@Test
+	void goesToTheOwnerInsteadOfAskingForever() {
+		for (int round = 0; round < InboundMessage.MAX_CLARIFICATION_ROUNDS; round++) {
+			this.message.askCustomer("¿Cuántas?");
+			this.message.clarify("unas");
+		}
+
+		this.message.askCustomer("¿Cuántas?");
+
+		assertThat(this.message.getStatus()).isEqualTo(MessageStatus.NEEDS_OWNER);
+		assertThat(this.message.getReviewReason()).isEqualTo(ReviewReason.STILL_INCOMPLETE);
+	}
+
+	@Test
+	void refusesAnAnswerNobodyAskedFor() {
+		assertThatExceptionOfType(DomainRuleViolationException.class).isThrownBy(() -> this.message.clarify("dos"));
+	}
+
+	@Test
+	void refusesAnAnswerAfterBeingResolved() {
+		this.message.askCustomer("¿Cuántas?");
+		this.message.resolve(NOW);
+
+		assertThatExceptionOfType(DomainRuleViolationException.class).isThrownBy(() -> this.message.clarify("dos"));
+	}
+
+	@Test
+	void refusesAnAnswerThatMakesItTooLongWithoutChangingAnything() {
+		this.message.askCustomer("¿Cuántas?");
+
+		assertThatIllegalArgumentException()
+				.isThrownBy(() -> this.message.clarify("x".repeat(InboundMessage.MAX_LENGTH)));
+
+		assertThat(this.message.getStatus()).isEqualTo(MessageStatus.AWAITING_CUSTOMER);
+	}
+
+	@Test
+	void isHandledOnlyOnce() {
+		this.message.drafted(aReservation());
+
+		assertThatExceptionOfType(DomainRuleViolationException.class)
+				.isThrownBy(() -> this.message.drafted(aReservation()));
+		assertThatExceptionOfType(DomainRuleViolationException.class).isThrownBy(() -> this.message.answered("hola"));
+	}
+
+}

@@ -1,0 +1,114 @@
+package io.github.rosasdev.orderintake.message;
+
+import java.math.BigDecimal;
+import java.net.URI;
+import java.time.Instant;
+import java.util.List;
+
+import io.github.rosasdev.orderintake.intake.Intent;
+import io.github.rosasdev.orderintake.message.MessageService.PendingDraft;
+import io.github.rosasdev.orderintake.reservation.Fulfillment;
+import io.github.rosasdev.orderintake.reservation.PaymentMethod;
+import io.github.rosasdev.orderintake.reservation.PaymentStatus;
+import io.github.rosasdev.orderintake.reservation.Reservation;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+/** Customer messages, the owner's inbox and the drafts waiting for approval. */
+@RestController
+class MessageController {
+
+	private final MessageService messages;
+
+	MessageController(MessageService messages) {
+		this.messages = messages;
+	}
+
+	@PostMapping("/api/messages")
+	ResponseEntity<MessageResponse> receive(@Valid @RequestBody ReceiveMessageRequest request) {
+		InboundMessage message = this.messages.receive(request.customerId(), request.text());
+		return ResponseEntity.created(URI.create("/api/messages/" + message.getId())).body(MessageResponse.of(message));
+	}
+
+	/** Lists every message, or only the open ones, which are the owner's inbox. */
+	@GetMapping("/api/messages")
+	List<MessageResponse> list(@RequestParam(defaultValue = "false") boolean open) {
+		List<InboundMessage> found = open ? this.messages.findOpen() : this.messages.findAll();
+		return found.stream().map(MessageResponse::of).toList();
+	}
+
+	@GetMapping("/api/messages/{id}")
+	MessageResponse find(@PathVariable Long id) {
+		return MessageResponse.of(this.messages.find(id));
+	}
+
+	/** The owner has dealt with it. 409 while it has a draft to confirm or reject. */
+	@PostMapping("/api/messages/{id}/resolve")
+	MessageResponse resolve(@PathVariable Long id) {
+		return MessageResponse.of(this.messages.resolve(id));
+	}
+
+	/**
+	 * The drafts to approve, each next to the customer's own words. Approving is
+	 * {@code POST /api/reservations/{id}/confirm}, and {@code /reject} is the alternative.
+	 */
+	@GetMapping("/api/approvals")
+	List<ApprovalResponse> approvals() {
+		return this.messages.findPendingDrafts().stream().map(ApprovalResponse::of).toList();
+	}
+
+	record ReceiveMessageRequest(@NotNull Long customerId,
+			@NotBlank @Size(max = InboundMessage.MAX_LENGTH) String text) {
+	}
+
+	record MessageResponse(Long id, Long customerId, String customerAlias, String text, String clarifications,
+			MessageStatus status, boolean open, Intent intent, boolean creditRequested, String suggestedReply,
+			ReviewReason reviewReason, Long reservationId, Instant receivedAt, Instant resolvedAt) {
+
+		static MessageResponse of(InboundMessage message) {
+			return new MessageResponse(message.getId(), message.getCustomer().getId(), message.getCustomer().getAlias(),
+					message.getText(), message.getClarifications(), message.getStatus(), message.isOpen(),
+					message.getIntent(), message.isCreditRequested(), message.getSuggestedReply(),
+					message.getReviewReason(),
+					(message.getReservation() == null) ? null : message.getReservation().getId(),
+					message.getReceivedAt(), message.getResolvedAt());
+		}
+
+	}
+
+	/** {@code originalMessage} is null for a draft the owner created by hand. */
+	record ApprovalResponse(Long reservationId, Long customerId, String customerAlias, Long batchId, int quantity,
+			BigDecimal unitPrice, BigDecimal total, Fulfillment fulfillment, String location, String timeWindow,
+			PaymentMethod paymentMethod, PaymentStatus paymentStatus, OriginalMessage originalMessage) {
+
+		static ApprovalResponse of(PendingDraft pending) {
+			Reservation draft = pending.reservation();
+			return new ApprovalResponse(draft.getId(), draft.getCustomer().getId(), draft.getCustomer().getAlias(),
+					draft.getBatch().getId(), draft.getQuantity(), draft.getUnitPriceAtReservation(), draft.total(),
+					draft.getFulfillment(), draft.getLocation(), draft.getTimeWindow(), draft.getPaymentMethod(),
+					draft.getPaymentStatus(), OriginalMessage.of(pending.message()));
+		}
+
+	}
+
+	record OriginalMessage(Long id, String text, String clarifications, boolean creditRequested, Instant receivedAt) {
+
+		static OriginalMessage of(InboundMessage message) {
+			return (message == null) ? null
+					: new OriginalMessage(message.getId(), message.getText(), message.getClarifications(),
+							message.isCreditRequested(), message.getReceivedAt());
+		}
+
+	}
+
+}
