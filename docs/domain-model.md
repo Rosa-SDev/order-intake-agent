@@ -1,6 +1,7 @@
-# Domain Model (Phase 1)
+# Domain Model
 
-> Status: approved · Scope: deterministic core, no AI. See [plan](plan.md).
+> Status: approved · Scope: deterministic core (phase 1), plus the messages and the audit trail
+> around it (phase 3). No rule here depends on a model. See [plan](plan.md).
 
 ## Entities
 
@@ -10,6 +11,8 @@
 | `Batch` | `id`, `product`, `bakedOn`, `quantity`, `sellableUntil`, `writtenOff` | One baked batch of 18–25 units. Units left after `sellableUntil` are written off. |
 | `Customer` | `id`, `alias`, `contact` | Synthetic data only. |
 | `Reservation` | `id`, `batch`, `customer`, `quantity`, `unitPriceAtReservation`, `status`, `fulfillment`, `location`, `timeWindow`, `paymentMethod`, `paymentStatus`, `createdAt` | Core aggregate. Price is frozen when the reservation is created. |
+| `ReservationEvent` | `id`, `reservation`, `type`, `actor`, `status`, `paymentStatus`, `occurredAt` | Audit trail: one row per operation, with the state after it. Only inserted. Table `reservation_event`. |
+| `InboundMessage` | `id`, `customer`, `text`, `clarifications`, `status`, `intent`, `creditRequested`, `suggestedReply`, `reviewReason`, `reservation`, `receivedAt`, `resolvedAt` | A customer message as it was written, and what became of it. Linked to at most one reservation. Table `inbound_message`. |
 
 ### Enumerations
 
@@ -17,6 +20,15 @@
 - `Fulfillment`: `DELIVERY`, `PICKUP`
 - `PaymentMethod`: `CASH`, `TRANSFER`
 - `PaymentStatus`: `PENDING`, `PAID`, `CREDIT`
+- `Actor`: `OWNER`, `AGENT`. The API has no authentication, so `OWNER` means "not the agent".
+- `ReservationEvent.Type`: `CREATED`, `CONFIRMED`, `REJECTED`, `DELIVERED`, `RELEASED`,
+  `FULFILLMENT_ARRANGED`, `PAYMENT_UPDATED`. An `AGENT` event can only be the `CREATED` of an
+  unpaid draft; the database enforces it.
+- `MessageStatus`: `RECEIVED`, `DRAFTED`, `AWAITING_CUSTOMER`, `ANSWERED`, `NEEDS_OWNER`
+- `ReviewReason`: `NOT_AN_ORDER`, `NOT_UNDERSTOOD`, `MODEL_UNAVAILABLE`, `AGENT_DID_NOT_ACT`,
+  `AGENT_HANDED_OVER`, `READINGS_DISAGREE`, `NOT_AVAILABLE`, `STILL_INCOMPLETE`
+- `Intent`: `AVAILABILITY`, `PRICE`, `PRODUCT_QUESTION`, `RESERVE`, `CHANGE`, `CANCEL`, `PICKUP`,
+  `PAYMENT_NOTICE`, `LOGISTICS`, `OTHER`
 
 ## Reservation lifecycle
 
@@ -63,10 +75,16 @@ Any other transition is rejected with a domain error.
 | `POST` | `/api/reservations/{id}/confirm` · `/reject` · `/deliver` · `/release` | State transitions |
 | `PATCH` | `/api/reservations/{id}/fulfillment` | Arrange delivery or pickup, place and time |
 | `PATCH` | `/api/reservations/{id}/payment` | Update payment method and status |
+| `GET` | `/api/reservations/{id}/events` | Audit trail of a reservation |
+| `GET` | `/api/approvals` | Drafts waiting for the owner, next to the original message |
+| `POST` | `/api/messages` | Receive a customer message and handle it |
+| `GET` | `/api/messages` · `?open=true` · `/{id}` | List messages, the owner's inbox, one message |
+| `POST` | `/api/messages/{id}/clarifications` | What the customer answered when asked |
+| `POST` | `/api/messages/{id}/resolve` | The owner has dealt with it |
 
 ## Code structure
 
-Layered by feature: `product`, `batch`, `customer`, `reservation`, each with
+Layered by feature: `product`, `batch`, `customer`, `reservation`, `message`, each with
 `controller → service → repository`. Business rules live in services and entities, not in
 controllers.
 
