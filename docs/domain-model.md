@@ -82,6 +82,9 @@ Any other transition is rejected with a domain error.
 | `POST` | `/api/messages/{id}/clarifications` | What the customer answered when asked |
 | `POST` | `/api/messages/{id}/resolve` | The owner has dealt with it |
 
+Every endpoint needs the `X-API-Key` header and a caller on this machine; otherwise `401`, `403`
+or `421`. See [ADR-0007](adr/0007-api-key-for-the-rest-api.md).
+
 ## MCP tools
 
 Served at `/mcp`, read-only and without parameters; see
