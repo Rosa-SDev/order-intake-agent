@@ -1,0 +1,12 @@
+# Interprets messages with Gemini. Requires GEMINI_API_KEY; see docs/adr/0003.
+spring:
+  ai:
+    model:
+      chat: google-genai
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY}
+        chat:
+          model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+          temperature: 0
+          response-mime-type: application/json

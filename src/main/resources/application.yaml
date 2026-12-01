@@ -8,6 +8,12 @@ spring:
     open-in-view: false
   flyway:
     locations: classpath:db/migration
+  ai:
+    # No model unless a profile selects one, so nothing needs an API key to start.
+    model:
+      chat: none
+      embedding:
+        text: none
 
 management:
   endpoints:
