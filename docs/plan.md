@@ -45,3 +45,33 @@ Carried into later phases:
 - A reservation can be released or rejected while unpaid, but a `RELEASED` reservation that
   was paid in advance has no refund concept in the model; payments cannot be edited in
   terminal states, so the money has to be corrected before the transition.
+
+## Design decisions made outside the original plan
+
+Decisions taken during implementation that the plan, the domain model and the ADRs did not
+anticipate. Architecture-level ones get their own ADR; the rest are listed here.
+
+### Phase 1
+
+- **`PATCH /api/reservations/{id}/fulfillment` was added.** The draft API table in the
+  domain model has no way to record where and when the handover happens, except as optional
+  fields when the reservation is created. Most messages arrive without them, and
+  `deliver` refuses a reservation whose fulfillment is not arranged, so without this
+  endpoint such a reservation could never be delivered through the API. It is a separate
+  `PATCH` rather than extra fields on `/deliver` because the handover is agreed before it
+  happens, and rather than a general `PATCH` on the reservation because quantity, price and
+  status must not be editable. The domain model table is left as approved; this entry is
+  the record of the addition.
+
+### Phase 2
+
+- **The model's output type is `MessageInterpretation`, as ADR-0001 names it; `OrderDraft`
+  is what deterministic code builds from it.** Keeping two types makes it visible which
+  values came from the model and which were checked against the catalog. An `OrderDraft`
+  is not persisted and holds no stock; only a `Reservation` in `DRAFT` does.
+- **No new endpoint in phase 2.** Interpretation is a service covered by tests and by the
+  evaluation. The endpoint that receives messages belongs with the approval flow in phase
+  3, where its response is known.
+- **No chat model is configured by default.** The application and its tests start without
+  an API key; the `gemini` profile turns the model on. See
+  [ADR-0003](adr/0003-gemini-behind-a-provider-independent-client.md).
