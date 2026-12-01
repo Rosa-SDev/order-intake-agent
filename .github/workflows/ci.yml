@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      # No model and no key: the tests simulate it. PostgreSQL comes from Testcontainers.
+      - run: ./mvnw -B -ntp verify
+
+  # What a reviewer does first: start everything and walk through one order.
+  demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Generate a key for this run
+        run: echo "ORDER_INTAKE_API_KEY=$(openssl rand -hex 32)" > .env
+      - run: docker compose up --build --wait --wait-timeout 180
+      - run: ./scripts/demo.sh
+      - if: failure()
+        run: docker compose logs --no-color --tail 200
