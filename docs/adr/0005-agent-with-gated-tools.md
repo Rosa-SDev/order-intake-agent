@@ -1,6 +1,6 @@
 # ADR-0005: Give the agent few tools, chosen by how the message was read
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-01
 
 ## Context

@@ -7,7 +7,7 @@ Each phase ends with working, tested code and commits that can be explained line
 | 0. Discovery & design | Understand the process before choosing technology | `00-discovery.md` complete; ADR-0001 and ADR-0002 written |
 | 1. Domain & REST API (no AI) | Catalog, stock and orders with deterministic rules | **Done.** CRUD endpoints, Flyway migrations V1-V3, 278 unit + integration tests pass against PostgreSQL |
 | 2. LLM extraction | Free text → structured `OrderDraft` | **Done.** Structured output validated; 36 synthetic messages evaluated, 94.4% with intent and quantity both right ([report](evaluation-report.md)) |
-| 3. Agent with tools + human approval | Model calls tools; orders stay `DRAFT` until approved | **In progress.** Tools validated with Bean Validation, clarification flow, approvals with the original message and audit trail (done); one run of the agent against the real model (pending: needs an API key) |
+| 3. Agent with tools + human approval | Model calls tools; orders stay `DRAFT` until approved | **Done.** Tools validated with Bean Validation, clarification flow, approvals with the original message, audit trail; the agent handled 10 of 10 messages as expected with the real model ([report](agent-evaluation-report.md)) |
 | 4. MCP server | Expose read-only tools to MCP clients | Pending orders queryable from an MCP client |
 | 5. Delivery | Make it easy to run and evaluate | Docker Compose, GitHub Actions CI, README with diagram, eval results, limitations, demo GIF |
 
@@ -67,17 +67,17 @@ Carried into later phases:
 
 Messages are stored, read and acted on with tools; drafts wait for the owner next to the
 original text, and everything else reaches the inbox with a reason. All of it is tested with
-a scripted model. What those tests cannot show is whether the provider accepts the tools and
-how the model chooses among them, so the phase closes with a run of:
+a scripted model. One run with
+`gemini-3.5-flash-lite` ended as expected in 10 of 10 messages, with nothing confirmed and no
+credit accepted. Ten messages, most of them also in the extraction set, show that the parts
+work together; they are not an accuracy figure. Nothing was adjusted after it.
 
-```
-GEMINI_API_KEY=... ./mvnw test -Dtest=AgentEvaluationTest -Deval=true
-```
+That run settled an open risk: the model accepts tools while the `gemini` profile asks for JSON
+answers, so the setting the extraction was measured with stays. Another model may not.
 
-One known risk for that run: the `gemini` profile asks for JSON answers on every call, which
-some models refuse to combine with tools. If this one does, messages go to the owner as
-`MODEL_UNAVAILABLE`, the profile has to change, and the extraction has to be measured again,
-because it was measured with that setting.
+It also says something about ADR-0005: the two readings of an order never differed and the
+agent never handed a message over. Ten messages are too few to drop the second call, but if
+real use looks the same, the alternative in that ADR is better.
 
 Carried into later phases:
 
@@ -134,24 +134,20 @@ anticipate. Architecture-level ones get their own ADR; the rest are listed here.
 
 ### Phase 3
 
-The shape of the agent is [ADR-0005](adr/0005-agent-with-gated-tools.md). The domain model
-keeps describing the deterministic core; what this phase adds around it is listed here.
+The shape of the agent is [ADR-0005](adr/0005-agent-with-gated-tools.md). The
+[domain model](domain-model.md) lists the tables and endpoints it adds.
 
-- **Two tables outside the domain model.** `reservation_event` is the audit trail ADR-0002
+- **Two new tables.** `reservation_event` is the audit trail ADR-0002
   announced. `inbound_message` keeps each message and what became of it, which is what lets
   the owner see the original text next to a draft.
 - **The audit trail says OWNER or AGENT, not who.** The API has no authentication, so there
   is no identity to record. Naming people needs a login, and with it a dependency.
-- **New endpoints.** `POST /api/messages`, `GET /api/messages?open=true` (the inbox),
-  `GET /api/messages/{id}`, `POST /api/messages/{id}/clarifications`,
-  `POST /api/messages/{id}/resolve`, `GET /api/approvals` and
-  `GET /api/reservations/{id}/events`.
 - **Approving is the phase 1 `/confirm`.** A second way to confirm would be a second place to
   enforce the same rule. `GET /api/approvals` is what was missing.
 - **A message closes by itself only with its draft.** Everything else waits for `/resolve`,
   and a message cannot be resolved while its draft waits, so no stock stays held unseen.
-- **The agent takes the batch that expires first and can cover the whole order.** A message
-  never names a batch. An order is not split, because a reservation belongs to one batch, and
+- **The agent takes the batch that expires first and can cover the whole order.** Confirmed by
+  the owner; the discovery does not say. A message never names a batch. An order is not split, because a reservation belongs to one batch, and
   an order nothing can cover goes to the owner, who may offer fewer.
 - **A clarification is sent to its message, not guessed from the conversation.** The answer is
   added to the original text and the whole is interpreted again. After two questions a person
