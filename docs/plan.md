@@ -5,7 +5,7 @@ Each phase ends with working, tested code and commits that can be explained line
 | Phase | Goal | Done when |
 |-------|------|-----------|
 | 0. Discovery & design | Understand the process before choosing technology | `00-discovery.md` complete; ADR-0001 and ADR-0002 written |
-| 1. Domain & REST API (no AI) | Catalog, stock and orders with deterministic rules | CRUD endpoints, Flyway migrations, unit + integration tests pass |
+| 1. Domain & REST API (no AI) | Catalog, stock and orders with deterministic rules | **Done.** CRUD endpoints, Flyway migrations V1-V3, 278 unit + integration tests pass against PostgreSQL |
 | 2. LLM extraction | Free text → structured `OrderDraft` | Structured output validated; evaluation set (30–40 synthetic messages) with accuracy report |
 | 3. Agent with tools + human approval | Model calls tools; orders stay `DRAFT` until approved | Tools validated with Bean Validation; clarification flow for unknown products; approval endpoint |
 | 4. MCP server | Expose read-only tools to MCP clients | Pending orders queryable from an MCP client |
@@ -19,3 +19,29 @@ Each phase ends with working, tested code and commits that can be explained line
 | 0002 | Why do agent-created orders require human approval? |
 | 0003 | Which LLM provider, and how do we keep the system provider-independent? |
 | 0004 | How do we evaluate extraction quality and catch regressions? |
+
+## Phase 1 outcome
+
+Every business rule in [the domain model](domain-model.md) is implemented and covered by
+tests, with no AI involved. Worth recording for later phases:
+
+- Rules that one entity can decide live in the entity; rules needing the clock, another
+  aggregate or the reservations live in a service. No rule lives in a controller.
+- Stock holds take an optimistic lock on the batch, because inserting a reservation does
+  not touch the batch row and two concurrent drafts would otherwise both pass the
+  availability check.
+- "Today" comes from an injected `Clock` in `America/Bogota`, never from
+  `LocalDate.now()`, so the date rules stay testable.
+- The API refuses any way to create a reservation that is not a `DRAFT`, which is ADR-0002
+  enforced at the edge and not only inside the domain.
+
+Carried into later phases:
+
+- The approval audit trail (who approved what) is phase 3, together with the agent.
+- The agent must not be able to set `paymentStatus = CREDIT`; the restriction belongs in
+  its tool definitions, not in a prompt.
+- Reactivating a discontinued flavor is not specified; `PATCH /api/products/{id}` refuses
+  `active: true` rather than guessing.
+- A reservation can be released or rejected while unpaid, but a `RELEASED` reservation that
+  was paid in advance has no refund concept in the model; payments cannot be edited in
+  terminal states, so the money has to be corrected before the transition.
