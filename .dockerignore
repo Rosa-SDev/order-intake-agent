@@ -1,0 +1,7 @@
+# Only what the build needs, so that no secret or local file can end up in an image.
+*
+!.mvn
+!mvnw
+!pom.xml
+!src
+src/test
