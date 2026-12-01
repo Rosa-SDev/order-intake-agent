@@ -7,7 +7,7 @@ validated draft orders that the owner approves before they are confirmed.
 
 Java 21 · Spring Boot 4 · Spring AI 2 · PostgreSQL · Gemini · MCP
 
-<!-- Uncomment once recorded with scripts/record-demo.sh: ![One order, from message to approval](docs/demo/demo.gif) -->
+![One order, from message to approval](docs/demo/demo.gif)
 
 ## Design principle
 

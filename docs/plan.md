@@ -9,7 +9,7 @@ Each phase ends with working, tested code and commits that can be explained line
 | 2. LLM extraction | Free text → structured `OrderDraft` | **Done.** Structured output validated; 36 synthetic messages evaluated, 94.4% with intent and quantity both right ([report](evaluation-report.md)) |
 | 3. Agent with tools + human approval | Model calls tools; orders stay `DRAFT` until approved | **Done.** Tools validated with Bean Validation, clarification flow, approvals with the original message, audit trail; the agent handled 10 of 10 messages as expected with the real model ([report](agent-evaluation-report.md)) |
 | 4. MCP server | Expose read-only tools to MCP clients | **Done.** Four read-only tools, writes refused by the database; pending orders queried from a real MCP client |
-| 5. Delivery | Make it easy to run and evaluate | **Done, except the GIF.** One command starts everything, CI runs the tests and the demo on every push, README with diagram, results and limitations. The GIF needs the model key: `scripts/record-demo.sh` |
+| 5. Delivery | Make it easy to run and evaluate | **Done.** One command starts everything, CI runs the tests and the demo on every push, README with diagram, results, limitations and demo GIF |
 
 ## Planned ADRs
 
@@ -117,8 +117,9 @@ is not a web page ([ADR-0007](adr/0007-api-key-for-the-rest-api.md)).
 - By hand, once, on 2026-12-01: thirteen spellings of `/api/products` against the real server (double
   slashes, path parameters, encoded letters, `..`) gave no way around the filter. The port of the
   container listens on 127.0.0.1 only, the process is not root, and the key is not in the logs.
-- The demo ran here and in CI with the model off. With the model on, only the evaluations of phases
-  2 and 3 have run; recording the GIF will be the first time the demo uses it.
+- The demo runs in CI with the model off. The GIF is one run with `gemini-3.5-flash-lite`: the order
+  was drafted by the agent, and the message that gave orders went to the owner as `NOT_AN_ORDER`.
+  One run shows that the parts work together; it is not an accuracy figure.
 
 Not done, and known: the owner still has no identity, `/mcp` asks for no key, and nothing retries an
 interrupted message. The README lists the rest.
