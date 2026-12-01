@@ -8,6 +8,7 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
+import org.springframework.core.env.StandardEnvironment;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -32,10 +33,16 @@ class ApiAccessFilterTest {
 				.isThrownBy(() -> new ApiAccessFilter("0".repeat(32), ServerHttpHeaderValidator.NOOP));
 	}
 
-	/** Reads only the configuration of the application, not the one that gives the tests a key. */
+	/**
+	 * Reads only the configuration of the application: neither the one that gives the tests a
+	 * key nor the key this machine may really have.
+	 */
 	@Test
 	void takesTheKeyFromTheEnvironmentVariable() {
 		WebApplicationContextRunner application = new WebApplicationContextRunner()
+				.withInitializer(context -> context.getEnvironment()
+						.getPropertySources()
+						.remove(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME))
 				.withInitializer(new ConfigDataApplicationContextInitializer())
 				.withUserConfiguration(RequestSourceConfiguration.class, ApiAccessConfiguration.class)
 				.withPropertyValues("spring.config.location=classpath:/application.yaml");

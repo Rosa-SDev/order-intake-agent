@@ -9,7 +9,7 @@ import org.testcontainers.utility.DockerImageName;
 
 /**
  * Runs the tests against a throwaway PostgreSQL container, on the same engine and major
- * version as production. The image is pinned to match {@code compose.yaml}.
+ * version as production. The image is pinned to match the compose files.
  *
  * <p>Public so that tests in the feature packages can import it; every Spring test shares
  * these annotations, so they also share one cached context and therefore one container.
