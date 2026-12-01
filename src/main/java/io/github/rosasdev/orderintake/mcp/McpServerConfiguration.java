@@ -22,20 +22,15 @@ import org.springframework.context.annotation.Configuration;
 @EnableConfigurationProperties(McpServerStreamableHttpProperties.class)
 class McpServerConfiguration {
 
-	/**
-	 * Replaces the auto-configured transport, which validates no headers. No origin is
-	 * allowed because only browsers send one, and no web page is a client of this server. The
-	 * host is checked because a page can make its own domain resolve to this machine.
-	 */
+	/** Replaces the auto-configured transport, which validates no headers. */
 	@Bean
 	WebMvcStatelessServerTransport webMvcStatelessServerTransport(
-			@Qualifier("mcpServerJsonMapper") JsonMapper jsonMapper, McpServerStreamableHttpProperties properties) {
+			@Qualifier("mcpServerJsonMapper") JsonMapper jsonMapper, McpServerStreamableHttpProperties properties,
+			DefaultServerTransportSecurityValidator requestSourceValidator) {
 		return WebMvcStatelessServerTransport.builder()
 				.jsonMapper(new JacksonMcpJsonMapper(jsonMapper))
 				.messageEndpoint(properties.getMcpEndpoint())
-				.securityValidator(DefaultServerTransportSecurityValidator.builder()
-						.allowedHosts(List.of("localhost:*", "127.0.0.1:*", "[::1]:*"))
-						.build())
+				.securityValidator(requestSourceValidator)
 				.build();
 	}
 

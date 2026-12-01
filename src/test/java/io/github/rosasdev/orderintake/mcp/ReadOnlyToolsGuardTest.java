@@ -2,6 +2,7 @@ package io.github.rosasdev.orderintake.mcp;
 
 import java.util.Map;
 
+import io.github.rosasdev.orderintake.security.RequestSourceConfiguration;
 import io.modelcontextprotocol.spec.McpSchema.Tool;
 import io.modelcontextprotocol.spec.McpSchema.ToolAnnotations;
 
@@ -55,7 +56,7 @@ class ReadOnlyToolsGuardTest {
 
 	/** Not a component, so that no scan of the test classes picks it up. */
 	@EnableAutoConfiguration
-	@Import(McpServerConfiguration.class)
+	@Import({ McpServerConfiguration.class, RequestSourceConfiguration.class })
 	static class WithAnAgentTool {
 
 		@Bean
