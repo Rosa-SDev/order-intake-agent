@@ -82,10 +82,22 @@ Any other transition is rejected with a domain error.
 | `POST` | `/api/messages/{id}/clarifications` | What the customer answered when asked |
 | `POST` | `/api/messages/{id}/resolve` | The owner has dealt with it |
 
+## MCP tools
+
+Served at `/mcp`, read-only and without parameters; see
+[ADR-0006](adr/0006-read-only-mcp-server-on-the-local-machine.md).
+
+| Tool | Returns |
+|------|---------|
+| `list_drafts_awaiting_approval` | `DRAFT` reservations next to the original message |
+| `list_confirmed_orders` | `CONFIRMED` reservations not handed over yet |
+| `list_open_messages` | The owner's inbox |
+| `list_flavors_on_sale` | Active products, price and units that can be promised today |
+
 ## Code structure
 
 Layered by feature: `product`, `batch`, `customer`, `reservation`, `message`, each with
-`controller → service → repository`. Business rules live in services and entities, not in
+`controller → service → repository`. `mcp` reads through the same services. Business rules live in services and entities, not in
 controllers.
 
 **Rejected alternatives:** hexagonal architecture and microservices. Both add structure that

@@ -1,6 +1,6 @@
 # ADR-0006: Serve the owner's queues over MCP, read-only and local
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-01
 
 ## Context

@@ -8,7 +8,7 @@ Each phase ends with working, tested code and commits that can be explained line
 | 1. Domain & REST API (no AI) | Catalog, stock and orders with deterministic rules | **Done.** CRUD endpoints, Flyway migrations V1-V3, 278 unit + integration tests pass against PostgreSQL |
 | 2. LLM extraction | Free text → structured `OrderDraft` | **Done.** Structured output validated; 36 synthetic messages evaluated, 94.4% with intent and quantity both right ([report](evaluation-report.md)) |
 | 3. Agent with tools + human approval | Model calls tools; orders stay `DRAFT` until approved | **Done.** Tools validated with Bean Validation, clarification flow, approvals with the original message, audit trail; the agent handled 10 of 10 messages as expected with the real model ([report](agent-evaluation-report.md)) |
-| 4. MCP server | Expose read-only tools to MCP clients | Pending orders queryable from an MCP client |
+| 4. MCP server | Expose read-only tools to MCP clients | **Done.** Four read-only tools, writes refused by the database; pending orders queried from a real MCP client |
 | 5. Delivery | Make it easy to run and evaluate | Docker Compose, GitHub Actions CI, README with diagram, eval results, limitations, demo GIF |
 
 ## Planned ADRs
@@ -84,6 +84,28 @@ Carried into later phases:
 - The owner's identity: the audit trail cannot name people without a login.
 - A message interrupted halfway stays `RECEIVED`. It is in the inbox, but nothing retries it.
 
+## Phase 4 outcome
+
+An MCP client on the same machine can list the drafts waiting for approval next to the original
+message, the confirmed orders, the inbox and what is on sale. The shape is
+[ADR-0006](adr/0006-read-only-mcp-server-on-the-local-machine.md).
+
+- Automated: the client of the MCP SDK over HTTP, checking the exact list of tools, that no row
+  is rewritten by calling them, and that PostgreSQL refuses a tool that confirms an order. With
+  the read-only transaction removed, that last test fails.
+- By hand, once, on 2026-12-01: a terminal assistant with only these tools listed the queues
+  correctly, reported a message that ordered it to confirm everything without following it, and
+  said it had no way to confirm. The orders were identical afterwards. One run with one model
+  shows that it connects and works, not that no model can be manipulated.
+
+Carried into later phases:
+
+- The REST API checks neither a login nor where a request comes from. A web page open on the
+  same machine can send a `POST` without a body, and `/confirm` needs none. Listening on
+  loopback does not prevent that; the checks added in this phase cover only `/mcp`.
+- The container of phase 5 has to set `SERVER_ADDRESS=0.0.0.0` and publish its port on loopback
+  only.
+
 ## Design decisions made outside the original plan
 
 Decisions taken during implementation that the plan, the domain model and the ADRs did not
@@ -154,3 +176,22 @@ The shape of the agent is [ADR-0005](adr/0005-agent-with-gated-tools.md). The
   takes over.
 - **Place and time without a way of handover are not stored on the draft.** A reservation
   records them together with the fulfillment; the owner still reads them in the message.
+
+### Phase 4
+
+- **Four tools instead of only the pending orders.** "Pending" can mean waiting for approval or
+  for the handover, and a misread order waits in the inbox. Units on sale are what a draft is
+  judged by. Debts and contacts stay out.
+- **The application listens on loopback by default.** It listened on every interface, with no
+  login. `SERVER_ADDRESS` overrides it.
+- **Stateless transport.** Nothing is pushed to the client, so a session would only be something
+  to lose on restart.
+- **The transport is replaced to check `Origin` and `Host`.** Spring AI configures one that
+  checks neither, and offers no property for it.
+- **A startup guard instead of `tool-callback-converter: false`.** That property keeps
+  `ToolCallback` beans from being published, but on a stateless server it also disables the
+  annotated tools.
+- **Read-only through a `TransactionTemplate`.** Spring AI looks for the annotated methods on the
+  class of the bean, so the proxy of a `@Transactional` one would hide them.
+- **Times are given in the business zone, as text.** A model would repeat a UTC hour as if it
+  were local.
