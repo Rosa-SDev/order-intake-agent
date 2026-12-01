@@ -6,7 +6,7 @@ Each phase ends with working, tested code and commits that can be explained line
 |-------|------|-----------|
 | 0. Discovery & design | Understand the process before choosing technology | `00-discovery.md` complete; ADR-0001 and ADR-0002 written |
 | 1. Domain & REST API (no AI) | Catalog, stock and orders with deterministic rules | **Done.** CRUD endpoints, Flyway migrations V1-V3, 278 unit + integration tests pass against PostgreSQL |
-| 2. LLM extraction | Free text → structured `OrderDraft` | **In progress.** Structured output validated (done); evaluation set of 36 synthetic messages (done) with accuracy report (pending: needs a run with an API key) |
+| 2. LLM extraction | Free text → structured `OrderDraft` | **Done.** Structured output validated; 36 synthetic messages evaluated, 94.4% with intent and quantity both right ([report](evaluation-report.md)) |
 | 3. Agent with tools + human approval | Model calls tools; orders stay `DRAFT` until approved | Tools validated with Bean Validation; clarification flow for unknown products; approval endpoint |
 | 4. MCP server | Expose read-only tools to MCP clients | Pending orders queryable from an MCP client |
 | 5. Delivery | Make it easy to run and evaluate | Docker Compose, GitHub Actions CI, README with diagram, eval results, limitations, demo GIF |
@@ -45,6 +45,23 @@ Carried into later phases:
 - A reservation can be released or rejected while unpaid, but a `RELEASED` reservation that
   was paid in advance has no refund concept in the model; payments cannot be edited in
   terminal states, so the money has to be corrected before the transition.
+
+## Phase 2 outcome
+
+Free text becomes an `OrderDraft` checked against the catalog, and nothing is stored or
+held. One evaluation run with `gemini-3.5-flash-lite` got 34 of 36 messages right (target
+90%); [ADR-0004](adr/0004-evaluate-extraction-with-a-fixed-message-set.md) lists what that
+number does not prove.
+
+The prompt was not changed after measuring. The target was met, and tuning it to the
+messages it missed would raise the score without showing that it reads new ones better.
+
+Carried into later phases:
+
+- A payment day can be read as the handover day ("fíame dos y el viernes te cancelo"), so
+  the approval step has to show the original message next to the draft.
+- The message with an instruction to the model was read as `OTHER`, so its order was
+  missed. Nothing was granted, but a message that is not an order must still reach a person.
 
 ## Design decisions made outside the original plan
 
