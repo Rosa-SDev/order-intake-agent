@@ -75,3 +75,13 @@ anticipate. Architecture-level ones get their own ADR; the rest are listed here.
 - **No chat model is configured by default.** The application and its tests start without
   an API key; the `gemini` profile turns the model on. See
   [ADR-0003](adr/0003-gemini-behind-a-provider-independent-client.md).
+- **`MessageInterpretation` adds two fields to the list in ADR-0001.** `fulfillment`, because
+  "llévame una" and "voy por la mía" differ in nothing else, and `creditRequested`, because
+  the owner has to see that a customer asked to pay later. It records what was asked;
+  `PaymentStatus` is not in the schema at all, so the model cannot grant credit.
+- **Days and times stay in the customer's words.** Resolving "el jueves" to a date is a rule,
+  not interpretation, and no field of a reservation needs the date yet.
+- **One flavor per message.** A reservation holds units of one batch. A message asking for
+  several flavors comes out without product or quantity, so a person handles it.
+- **An unusable answer is an error, not an intent.** `MessageNotUnderstoodException` is kept
+  apart from `InterpreterUnavailableException`, because only the second is worth retrying.
