@@ -14,6 +14,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 /**
  * One baked batch of a single flavor, sold over one or more days until it runs out or is
@@ -50,6 +51,15 @@ public class Batch {
 
 	@Column(name = "written_off", nullable = false)
 	private int writtenOff;
+
+	/**
+	 * Guards stock holds against concurrent reservations. Creating a reservation does not
+	 * change this row, so the service bumps this column on purpose to make two overlapping
+	 * holds collide; see {@code BatchRepository.findForStockHoldById}.
+	 */
+	@Version
+	@Column(nullable = false)
+	private long version;
 
 	protected Batch() {
 		// for Hibernate
@@ -158,6 +168,10 @@ public class Batch {
 
 	public int getWrittenOff() {
 		return this.writtenOff;
+	}
+
+	public long getVersion() {
+		return this.version;
 	}
 
 }

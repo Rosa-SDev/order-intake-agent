@@ -1,5 +1,6 @@
 package io.github.rosasdev.orderintake.reservation;
 
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
@@ -33,6 +34,18 @@ public enum ReservationStatus {
 			DELIVERED, EnumSet.noneOf(ReservationStatus.class),
 			REJECTED, EnumSet.noneOf(ReservationStatus.class),
 			RELEASED, EnumSet.noneOf(ReservationStatus.class));
+
+	private static final Set<ReservationStatus> HOLDING_STOCK = Collections
+			.unmodifiableSet(EnumSet.of(DRAFT, CONFIRMED));
+
+	/**
+	 * The states whose units are promised to someone and therefore still held against the
+	 * batch, as business rule 1 defines them. Lives here rather than in a service so that
+	 * everything counting stock agrees on the same answer.
+	 */
+	public static Set<ReservationStatus> holdingStock() {
+		return HOLDING_STOCK;
+	}
 
 	public boolean canTransitionTo(ReservationStatus next) {
 		if (next == null) {
