@@ -6,7 +6,7 @@ Each phase ends with working, tested code and commits that can be explained line
 |-------|------|-----------|
 | 0. Discovery & design | Understand the process before choosing technology | `00-discovery.md` complete; ADR-0001 and ADR-0002 written |
 | 1. Domain & REST API (no AI) | Catalog, stock and orders with deterministic rules | **Done.** CRUD endpoints, Flyway migrations V1-V3, 278 unit + integration tests pass against PostgreSQL |
-| 2. LLM extraction | Free text → structured `OrderDraft` | Structured output validated; evaluation set (30–40 synthetic messages) with accuracy report |
+| 2. LLM extraction | Free text → structured `OrderDraft` | **In progress.** Structured output validated (done); evaluation set of 36 synthetic messages (done) with accuracy report (pending: needs a run with an API key) |
 | 3. Agent with tools + human approval | Model calls tools; orders stay `DRAFT` until approved | Tools validated with Bean Validation; clarification flow for unknown products; approval endpoint |
 | 4. MCP server | Expose read-only tools to MCP clients | Pending orders queryable from an MCP client |
 | 5. Delivery | Make it easy to run and evaluate | Docker Compose, GitHub Actions CI, README with diagram, eval results, limitations, demo GIF |
