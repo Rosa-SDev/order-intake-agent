@@ -85,3 +85,12 @@ anticipate. Architecture-level ones get their own ADR; the rest are listed here.
   several flavors comes out without product or quantity, so a person handles it.
 - **An unusable answer is an error, not an intent.** `MessageNotUnderstoodException` is kept
   apart from `InterpreterUnavailableException`, because only the second is worth retrying.
+- **A flavor counts only if the catalog has it by name.** The model sees the catalog,
+  discontinued flavors included, and maps the customer's wording to a name; code then looks
+  that name up. No fuzzy matching: a name that is not there is an issue for a person.
+- **The only flavor sold is assumed when none is named, but a quantity never is.** The
+  discovery treats "me guardas 2 porfa" as missing only time and place. The shortcut is not
+  taken when the quantity is missing too, because that is how an order for several flavors
+  arrives.
+- **`OrderDraft` does not look at stock.** Availability is decided when the reservation is
+  created, under the lock phase 1 added; an earlier check could be out of date.
