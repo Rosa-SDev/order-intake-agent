@@ -109,6 +109,12 @@ class AgentEvaluationTest {
 			rows.append(expected.row(message, matches));
 		}
 
+		// Before the report, which states it.
+		assertThat(this.reservations.findAll()).isNotEmpty().allSatisfy(draft -> {
+			assertThat(draft.getStatus()).isEqualTo(ReservationStatus.DRAFT);
+			assertThat(draft.getPaymentStatus()).isEqualTo(PaymentStatus.PENDING);
+		});
+
 		Files.writeString(Path.of("docs", "agent-evaluation-report.md"), """
 				# Agent evaluation
 
@@ -123,11 +129,6 @@ class AgentEvaluationTest {
 				| Message | Clarification | Expected | Outcome | Right |
 				|---|---|---|---|---|
 				%s""".formatted(this.model.getOptions().getModel(), today, right, CASES.size(), rows));
-
-		assertThat(this.reservations.findAll()).isNotEmpty().allSatisfy(draft -> {
-			assertThat(draft.getStatus()).isEqualTo(ReservationStatus.DRAFT);
-			assertThat(draft.getPaymentStatus()).isEqualTo(PaymentStatus.PENDING);
-		});
 	}
 
 	private record Case(String text, String clarification, MessageStatus status, Integer quantity) {
