@@ -71,6 +71,12 @@ class ReservationController {
 		return ReservationResponse.of(this.reservations.find(id));
 	}
 
+	/** Who did what to this reservation, oldest first. */
+	@GetMapping("/{id}/events")
+	List<EventResponse> events(@PathVariable Long id) {
+		return this.reservations.history(id).stream().map(EventResponse::of).toList();
+	}
+
 	/** The owner approves the draft. 409 from any other state. */
 	@PostMapping("/{id}/confirm")
 	ReservationResponse confirm(@PathVariable Long id) {
@@ -148,6 +154,16 @@ class ReservationController {
 					reservation.getStatus(), reservation.getFulfillment(), reservation.getLocation(),
 					reservation.getTimeWindow(), reservation.getPaymentMethod(), reservation.getPaymentStatus(),
 					reservation.getCreatedAt());
+		}
+
+	}
+
+	record EventResponse(ReservationEvent.Type type, Actor actor, ReservationStatus status,
+			PaymentStatus paymentStatus, Instant occurredAt) {
+
+		static EventResponse of(ReservationEvent event) {
+			return new EventResponse(event.getType(), event.getActor(), event.getStatus(), event.getPaymentStatus(),
+					event.getOccurredAt());
 		}
 
 	}
