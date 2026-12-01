@@ -1,6 +1,6 @@
 # ADR-0002: Require human approval for reservations, credit and releases
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-11-30
 
 ## Context

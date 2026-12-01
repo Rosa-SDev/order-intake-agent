@@ -1,6 +1,6 @@
 # ADR-0001: Use an LLM only to interpret messages
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-11-30
 
 ## Context

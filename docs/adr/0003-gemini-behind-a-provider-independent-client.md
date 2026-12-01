@@ -1,6 +1,6 @@
 # ADR-0003: Use Gemini behind a provider-independent client
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-01
 
 ## Context

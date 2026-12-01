@@ -1,6 +1,6 @@
 # ADR-0004: Evaluate extraction with a fixed message set, on demand
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-01
 
 ## Context
