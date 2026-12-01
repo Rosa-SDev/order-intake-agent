@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import jakarta.persistence.LockModeType;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.repository.Repository;
 
@@ -17,10 +18,19 @@ public interface BatchRepository extends Repository<Batch, Long> {
 
 	Batch save(Batch batch);
 
+	/**
+	 * Fetches the product along with the batch. {@code open-in-view} is disabled on
+	 * purpose, so a lazy association would fail once the transaction ends and the web layer
+	 * starts reading it; the entity graph states what each query actually needs instead of
+	 * making every batch load its product.
+	 */
+	@EntityGraph(attributePaths = "product")
 	Optional<Batch> findById(Long id);
 
+	@EntityGraph(attributePaths = "product")
 	List<Batch> findAll();
 
+	@EntityGraph(attributePaths = "product")
 	List<Batch> findByProductId(Long productId);
 
 	/**

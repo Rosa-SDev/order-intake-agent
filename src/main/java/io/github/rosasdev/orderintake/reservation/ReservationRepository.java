@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -20,10 +21,18 @@ public interface ReservationRepository extends Repository<Reservation, Long> {
 
 	Reservation save(Reservation reservation);
 
+	/**
+	 * Fetches the batch and the customer along with the reservation. {@code open-in-view}
+	 * is disabled, so a lazy association would fail once the transaction ends and the web
+	 * layer starts reading it.
+	 */
+	@EntityGraph(attributePaths = { "batch", "customer" })
 	Optional<Reservation> findById(Long id);
 
+	@EntityGraph(attributePaths = { "batch", "customer" })
 	List<Reservation> findAll();
 
+	@EntityGraph(attributePaths = { "batch", "customer" })
 	List<Reservation> findByStatus(ReservationStatus status);
 
 	List<Reservation> findByBatchId(Long batchId);
