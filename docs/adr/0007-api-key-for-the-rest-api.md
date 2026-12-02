@@ -1,6 +1,6 @@
 # ADR-0007: Require an API key and a local caller on the REST API
 
-- Status: Accepted
+- Status: Accepted, amended by [ADR-0008](0008-same-origin-approval-page.md)
 - Date: 2026-12-01
 
 ## Context
