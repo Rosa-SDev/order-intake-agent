@@ -101,8 +101,25 @@ public class OrderAgent implements MessageHandler {
 		return handle(this.messages.find(messageId));
 	}
 
+	@Override
+	public InboundMessage resume(Long messageId, long version) {
+		return handle(messageId, version);
+	}
+
 	private InboundMessage handle(InboundMessage message) {
-		Long id = message.getId();
+		return handle(message.getId(), message.getVersion());
+	}
+
+	/**
+	 * Takes the message first, so that a sweep that read it at the same version leaves it
+	 * alone (ADR-0009). An exception that escapes here leaves it {@code RECEIVED}, and the
+	 * sweep tries it again.
+	 */
+	private InboundMessage handle(Long id, long version) {
+		if (!this.messages.startAttempt(id, version)) {
+			return this.messages.find(id);
+		}
+		InboundMessage message = this.messages.find(id);
 		try {
 			Intake read = this.intake.read(message.fullText());
 			this.messages.understoodAs(id, read.interpretation().intent(), read.interpretation().creditRequested());

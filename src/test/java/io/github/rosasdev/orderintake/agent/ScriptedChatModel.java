@@ -4,6 +4,8 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 import org.springframework.ai.chat.messages.AssistantMessage;
@@ -29,11 +31,17 @@ class ScriptedChatModel implements ChatModel {
 
 	private int agentCalls;
 
+	private volatile CountDownLatch reached;
+
+	private volatile CountDownLatch release;
+
 	void reset() {
 		this.interpretations.clear();
 		this.agent = () -> new AssistantMessage("I did nothing");
 		this.offeredTools = List.of();
 		this.agentCalls = 0;
+		this.reached = null;
+		this.release = null;
 	}
 
 	ScriptedChatModel interprets(String json) {
@@ -62,6 +70,13 @@ class ScriptedChatModel implements ChatModel {
 		return this;
 	}
 
+	/** Holds every reading until {@code release} opens, after counting down {@code reached}. */
+	ScriptedChatModel holdsReadingsUntil(CountDownLatch reached, CountDownLatch release) {
+		this.reached = reached;
+		this.release = release;
+		return this;
+	}
+
 	List<String> offeredTools() {
 		return this.offeredTools;
 	}
@@ -73,6 +88,7 @@ class ScriptedChatModel implements ChatModel {
 	@Override
 	public ChatResponse call(Prompt prompt) {
 		if (prompt.getSystemMessage().getText().startsWith("You interpret")) {
+			hold();
 			if (this.interpretations.isEmpty()) {
 				throw new IllegalStateException("no model");
 			}
@@ -93,6 +109,23 @@ class ScriptedChatModel implements ChatModel {
 	@Override
 	public ChatOptions getOptions() {
 		return ToolCallingChatOptions.builder().build();
+	}
+
+	private void hold() {
+		CountDownLatch gate = this.release;
+		if (gate == null) {
+			return;
+		}
+		this.reached.countDown();
+		try {
+			if (!gate.await(20, TimeUnit.SECONDS)) {
+				throw new AssertionError("the reading was never released");
+			}
+		}
+		catch (InterruptedException ex) {
+			Thread.currentThread().interrupt();
+			throw new IllegalStateException(ex);
+		}
 	}
 
 	private static ChatResponse respond(AssistantMessage message) {

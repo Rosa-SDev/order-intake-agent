@@ -33,7 +33,7 @@ class MessageInterpreterTest {
 	private static final Validator VALIDATOR = Validation.buildDefaultValidatorFactory().getValidator();
 
 	private static final ModelCallLimit LIMIT = new ModelCallLimit(
-			new HandlingProperties(Duration.ofSeconds(5), Duration.ofMinutes(5)));
+			new HandlingProperties(Duration.ofSeconds(5), Duration.ofMinutes(5), Duration.ofMinutes(1)));
 
 	private static MessageInterpreter interpreterUsing(ChatModel model) {
 		StaticListableBeanFactory beans = new StaticListableBeanFactory();
@@ -141,7 +141,7 @@ class MessageInterpreterTest {
 	@Test
 	void reportsAModelThatTakesTooLongAsUnavailable() {
 		ModelCallLimit shortLimit = new ModelCallLimit(
-				new HandlingProperties(Duration.ofMillis(100), Duration.ofMinutes(5)));
+				new HandlingProperties(Duration.ofMillis(100), Duration.ofMinutes(5), Duration.ofMinutes(1)));
 		StaticListableBeanFactory beans = new StaticListableBeanFactory();
 		beans.addBean("chatModel", (ChatModel) prompt -> {
 			try {

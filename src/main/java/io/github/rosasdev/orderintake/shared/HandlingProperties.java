@@ -15,13 +15,15 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param modelTimeout the longest one call to the model may take, its retries included
  * @param recoverAfter how long after its last attempt started a message still
  * {@code RECEIVED} is taken as interrupted
+ * @param sweepEvery how often interrupted messages are looked for
  */
 @ConfigurationProperties("order-intake.handling")
-public record HandlingProperties(Duration modelTimeout, Duration recoverAfter) {
+public record HandlingProperties(Duration modelTimeout, Duration recoverAfter, Duration sweepEvery) {
 
 	public HandlingProperties {
 		requirePositive("model-timeout", modelTimeout);
 		requirePositive("recover-after", recoverAfter);
+		requirePositive("sweep-every", sweepEvery);
 		if (modelTimeout.compareTo(recoverAfter) >= 0) {
 			throw new IllegalArgumentException("order-intake.handling.model-timeout (" + modelTimeout
 					+ ") must be shorter than order-intake.handling.recover-after (" + recoverAfter

@@ -184,6 +184,18 @@ public class InboundMessage {
 		this.lastAttemptAt = when;
 	}
 
+	/** Every attempt of this round stopped halfway, so a person takes it from here. */
+	public void handlingFailed() {
+		if (hasAttemptsLeft()) {
+			throw new DomainRuleViolationException("a message with attempts left has not failed yet");
+		}
+		leaveToOwner(ReviewReason.HANDLING_FAILED);
+	}
+
+	public boolean hasAttemptsLeft() {
+		return this.handlingAttempts < MAX_HANDLING_ATTEMPTS;
+	}
+
 	public void leaveToOwner(ReviewReason reason) {
 		requireStatus(MessageStatus.RECEIVED, "left to the owner");
 		if (reason == null) {

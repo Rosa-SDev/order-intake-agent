@@ -121,6 +121,14 @@ class InboundMessageTest {
 	}
 
 	@Test
+	void doesNotGiveUpWhileAttemptsAreLeft() {
+		assertThat(this.message.hasAttemptsLeft()).isTrue();
+
+		assertThatExceptionOfType(DomainRuleViolationException.class).isThrownBy(this.message::handlingFailed);
+		assertThat(this.message.getStatus()).isEqualTo(MessageStatus.RECEIVED);
+	}
+
+	@Test
 	void keepsTheSendersIdentifierWithoutSurroundingSpaces() {
 		assertThat(this.message.getExternalId()).isNull();
 		assertThat(new InboundMessage(this.customer, "dos", " demo:1 ", NOW).getExternalId()).isEqualTo("demo:1");

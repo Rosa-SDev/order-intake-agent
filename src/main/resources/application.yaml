@@ -42,6 +42,8 @@ order-intake:
     model-timeout: 30s
     # A message still RECEIVED this long after its last attempt started is handled again.
     recover-after: 5m
+    # How often such messages are looked for, starting this long after the application starts.
+    sweep-every: 1m
 
 # Nobody logs in, so only this machine can reach the application. SERVER_ADDRESS overrides it.
 server:

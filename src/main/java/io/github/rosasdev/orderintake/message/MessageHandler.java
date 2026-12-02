@@ -20,6 +20,12 @@ public interface MessageHandler {
 	InboundMessage clarify(Long messageId, String answer);
 
 	/**
+	 * Handles again a message whose handling stopped halfway, if it is still the version
+	 * that was read. Otherwise someone else took it, and it is returned as it is.
+	 */
+	InboundMessage resume(Long messageId, long version);
+
+	/**
 	 * A message as it is after receiving it.
 	 *
 	 * @param repeated whether it had been received before, so nothing was done this time

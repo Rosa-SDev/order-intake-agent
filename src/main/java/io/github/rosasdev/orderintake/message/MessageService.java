@@ -1,6 +1,7 @@
 package io.github.rosasdev.orderintake.message;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -62,6 +63,36 @@ public class MessageService {
 	@Transactional(readOnly = true)
 	public Optional<InboundMessage> findByExternalId(String externalId) {
 		return (externalId == null) ? Optional.empty() : this.messages.findByExternalId(externalId.strip());
+	}
+
+	/**
+	 * Takes a message for one attempt at handling it. False when it is no longer the version
+	 * the caller read, is no longer {@code RECEIVED}, or has used up its attempts: then
+	 * someone else has it, or nobody should.
+	 */
+	public boolean startAttempt(Long messageId, long version) {
+		return this.messages.startAttempt(messageId, version, MessageStatus.RECEIVED,
+				InboundMessage.MAX_HANDLING_ATTEMPTS, this.clock.instant()) == 1;
+	}
+
+	/** Messages still {@code RECEIVED} whose last attempt started before the given time. */
+	@Transactional(readOnly = true)
+	public List<InboundMessage> findInterrupted(Instant lastAttemptBefore) {
+		return this.messages.findByStatusAndLastAttemptAtBeforeOrderByReceivedAtAscIdAsc(MessageStatus.RECEIVED,
+				lastAttemptBefore);
+	}
+
+	/**
+	 * Leaves to the owner a message whose attempts ran out. False if it changed since the
+	 * caller read it; a change committed meanwhile makes this fail with an optimistic lock.
+	 */
+	public boolean giveUp(Long messageId, long version) {
+		InboundMessage message = require(messageId);
+		if (message.getVersion() != version) {
+			return false;
+		}
+		message.handlingFailed();
+		return true;
 	}
 
 	public void understoodAs(Long messageId, Intent intent, boolean creditRequested) {

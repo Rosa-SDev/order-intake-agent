@@ -24,7 +24,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 class ModelCallLimitTest {
 
 	private final ModelCallLimit limit = new ModelCallLimit(
-			new HandlingProperties(Duration.ofMillis(200), Duration.ofMinutes(5)));
+			new HandlingProperties(Duration.ofMillis(200), Duration.ofMinutes(5), Duration.ofMinutes(1)));
 
 	@AfterEach
 	void stop() {
