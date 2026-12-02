@@ -10,6 +10,7 @@ Each phase ends with working, tested code and commits that can be explained line
 | 3. Agent with tools + human approval | Model calls tools; orders stay `DRAFT` until approved | **Done.** Tools validated with Bean Validation, clarification flow, approvals with the original message, audit trail; the agent handled 10 of 10 messages as expected with the real model ([report](agent-evaluation-report.md)) |
 | 4. MCP server | Expose read-only tools to MCP clients | **Done.** Four read-only tools, writes refused by the database; pending orders queried from a real MCP client |
 | 5. Delivery | Make it easy to run and evaluate | **Done.** One command starts everything, CI runs the tests and the demo on every push, README with diagram, results, limitations and demo GIF |
+| 6. Approval page | The owner approves from a page instead of `curl` ([ADR-0008](adr/0008-same-origin-approval-page.md)) | A page served by the application lists drafts next to the original message and the inbox, and confirms, rejects and resolves; `/api` accepts only its own origin and `/mcp` still refuses every origin; a message with `<script>` and `<img onerror>` is shown as text under a CSP with no inline script; the demo and README use the page |
 
 ## Planned ADRs
 
