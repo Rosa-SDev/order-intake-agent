@@ -42,14 +42,16 @@ Two facts of the current code bound the risk:
 
 Options 3 and 5.
 
-- **Recovery.** A scheduled task looks for messages that are still `RECEIVED` and whose last
+- **Recovery.** A scheduled task looks for messages that are still `RECEIVED`, not resolved by the
+  owner, and whose last
   handling attempt started longer ago than a threshold, and handles them again, oldest first. The
   threshold counts from the start of the last attempt, not from when the message arrived: a message
   that was clarified, or that another sweep took, arrived long ago but may be in hand right now.
   Each message records when its last attempt started; messages stored before this decision count
   from when they arrived, so the first sweep recovers them. The threshold is longer than the longest a
-  handling can take, so the model call gets a timeout shorter than it. Both are configuration,
-  and the application does not start if the timeout is not the shorter of the two.
+  handling can take, so one handling gets a single budget of model time, shared by every call it
+  makes (repeats, tool loops and provider retries included), shorter than the threshold. Both are
+  configuration, and the application does not start if the budget is not the shorter of the two.
 - **Claiming.** A message is taken with a conditional update on its `version`, so a message that
   the request thread is still handling, or that another sweep took, is skipped and not handled
   twice.
@@ -63,7 +65,9 @@ Options 3 and 5.
   only while it is `NEEDS_OWNER` with that reason.
 - **Repeated messages.** `POST /api/messages` accepts an optional `externalId`, unique when present.
   A message with an `externalId` that already exists is not stored or handled again: the answer is
-  `200` with the stored message, instead of `201`. Without `externalId`, nothing changes. A channel
+  `200` with the stored message, instead of `201`. The same `externalId` with another customer or
+  another text is not a repeat but a mistake of the sender, and is refused with `409`. Without
+  `externalId`, nothing changes. A channel
   will use its own message identifier, prefixed with the channel name.
 - The new columns and the new reason go in a Flyway migration, and [the domain model](../domain-model.md)
   lists them.
