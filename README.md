@@ -55,9 +55,9 @@ its audit trail. It needs bash, which on Windows comes with Git.
 
 Open <http://localhost:8080> and type the key from `.env`. The page lists the drafts waiting for
 approval next to what the customer wrote, and the inbox with the reason each message is there. From
-it you confirm or reject a draft and resolve a message. The key stays in that browser tab and is gone
-when the tab closes. The page shows what customers wrote as text only, under a policy that refuses
-inline script ([ADR-0008](docs/adr/0008-same-origin-approval-page.md)).
+it you confirm or reject a draft, resolve a message, and try again one that no model answered. The
+key stays in that browser tab and is gone when the tab closes. The page shows what customers wrote as
+text only, under a policy that refuses inline script ([ADR-0008](docs/adr/0008-same-origin-approval-page.md)).
 
 Without `GEMINI_API_KEY` the model is off: everything starts, and messages go to the owner's inbox
 marked `MODEL_UNAVAILABLE`. With a [free key](https://aistudio.google.com/apikey) in `.env`, the
@@ -126,7 +126,14 @@ GEMINI_API_KEY=... ./mvnw test -Dtest=ExtractionEvaluationTest -Deval=true
   it; the content security policy and showing customer text only as text are what keep one from
   running there.
 - **One flavor and one batch per order.** Anything else goes to the owner.
-- **An interrupted message is not retried.** It stays in the inbox for the owner.
+- **An interrupted message waits.** A message whose handling stopped halfway is handled again only
+  five minutes after its last attempt started, and at most three times; then it goes to the owner as
+  `HANDLING_FAILED` ([ADR-0009](docs/adr/0009-recover-interrupted-messages-and-ignore-repeated-ones.md)).
+  The sweep that finds it reads the table every minute.
+- **A message sent twice counts once only with an `externalId`.** Without one, the same message sent
+  twice is two messages and can hold stock twice.
+- **A message no model answered waits for the owner.** Nothing retries it on its own; "Try again"
+  does, and spends model quota again.
 - **No channel is connected.** Messages arrive through the API, and replies are suggested, not sent.
 - **No refunds.** A paid reservation that is released has its money corrected by hand.
 - **No pagination.** Enough for 18 to 25 cookies a week.
