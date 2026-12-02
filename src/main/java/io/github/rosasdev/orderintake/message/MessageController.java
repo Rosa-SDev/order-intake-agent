@@ -44,7 +44,8 @@ class MessageController {
 	 * model: the message is stored, and its status says who has to act next.
 	 *
 	 * <p>A message with an {@code externalId} that was already received is not stored or
-	 * handled again: the answer is 200 with the stored message, as it is now.
+	 * handled again: the answer is 200 with the stored message, as it is now. The same
+	 * {@code externalId} with another customer or text is a mistake, answered with 409.
 	 */
 	@PostMapping("/api/messages")
 	ResponseEntity<MessageResponse> receive(@Valid @RequestBody ReceiveMessageRequest request) {
@@ -101,7 +102,7 @@ class MessageController {
 	/** {@code externalId} is optional; a channel uses its own message identifier. */
 	record ReceiveMessageRequest(@NotNull Long customerId,
 			@NotBlank @Size(max = InboundMessage.MAX_LENGTH) String text,
-			@Pattern(regexp = ".*\\S.*", message = "must not be blank")
+			@Pattern(regexp = "(?s).*\\S.*", message = "must not be blank")
 			@Size(max = InboundMessage.MAX_EXTERNAL_ID_LENGTH) String externalId) {
 	}
 

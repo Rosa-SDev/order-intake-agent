@@ -84,7 +84,7 @@ Any other transition is rejected with a domain error.
 | `PATCH` | `/api/reservations/{id}/payment` | Update payment method and status |
 | `GET` | `/api/reservations/{id}/events` | Audit trail of a reservation |
 | `GET` | `/api/approvals` | Drafts waiting for the owner, next to the original message |
-| `POST` | `/api/messages` | Receive a customer message and handle it. With an `externalId` already stored, `200` with that message and nothing else |
+| `POST` | `/api/messages` | Receive a customer message and handle it. With an `externalId` already stored, `200` with that message and nothing else; `409` if the customer or text differ |
 | `GET` | `/api/messages` · `?open=true` · `/{id}` | List messages, the owner's inbox, one message |
 | `POST` | `/api/messages/{id}/clarifications` | What the customer answered when asked |
 | `POST` | `/api/messages/{id}/retry` | Handle again a message left to the owner as `MODEL_UNAVAILABLE`; `409` for any other |

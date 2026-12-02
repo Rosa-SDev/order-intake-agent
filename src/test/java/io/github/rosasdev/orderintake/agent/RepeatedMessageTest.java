@@ -159,6 +159,24 @@ class RepeatedMessageTest {
 	}
 
 	@Test
+	void refusesTheSameIdForAnotherMessage() throws Exception {
+		send(withId("demo:4")).andExpect(status().isCreated());
+		Long otherCustomer = this.customers.save(new Customer("Customer B", null)).getId();
+
+		send("{\"customerId\":" + otherCustomer + ",\"text\":\"me guardas 2\",\"externalId\":\"demo:4\"}")
+			.andExpect(status().isConflict());
+		send("{\"customerId\":" + this.customerId + ",\"text\":\"me guardas 3\",\"externalId\":\"demo:4\"}")
+			.andExpect(status().isConflict());
+
+		assertThat(this.messages.findAll()).hasSize(1);
+	}
+
+	@Test
+	void acceptsAnIdWithALineBreakInIt() throws Exception {
+		send(withId("demo:5\\nsegunda")).andExpect(status().isCreated());
+	}
+
+	@Test
 	void withoutAnIdEveryMessageIsNew() throws Exception {
 		String body = "{\"customerId\":" + this.customerId + ",\"text\":\"me guardas 2\"}";
 

@@ -15,6 +15,7 @@ import io.github.rosasdev.orderintake.message.MessageService;
 import io.github.rosasdev.orderintake.message.ReviewReason;
 import io.github.rosasdev.orderintake.product.Product;
 import io.github.rosasdev.orderintake.product.ProductService;
+import io.github.rosasdev.orderintake.shared.DomainRuleViolationException;
 import jakarta.validation.Validator;
 
 import org.slf4j.Logger;
@@ -80,7 +81,7 @@ public class OrderAgent implements MessageHandler {
 	public Receipt receive(Long customerId, String text, String externalId) {
 		Optional<InboundMessage> earlier = this.messages.findByExternalId(externalId);
 		if (earlier.isPresent()) {
-			return new Receipt(earlier.get(), true);
+			return repeated(earlier.get(), customerId, text);
 		}
 		InboundMessage stored;
 		try {
@@ -89,10 +90,25 @@ public class OrderAgent implements MessageHandler {
 		catch (DataIntegrityViolationException ex) {
 			// The same message, sent again before the first one was stored.
 			return this.messages.findByExternalId(externalId)
-				.map(message -> new Receipt(message, true))
+				.map(message -> repeated(message, customerId, text))
 				.orElseThrow(() -> ex);
 		}
 		return new Receipt(handle(stored), false);
+	}
+
+	/**
+	 * The same identifier must mean the same message. Another customer or another text under
+	 * it is a sender's mistake, not a repeat, and answering with the stored message would
+	 * hide one customer's order and show another's.
+	 */
+	private static Receipt repeated(InboundMessage earlier, Long customerId, String text) {
+		boolean same = earlier.getCustomer().getId().equals(customerId) && text != null
+				&& earlier.getText().equals(text.strip());
+		if (!same) {
+			throw new DomainRuleViolationException(
+					"externalId " + earlier.getExternalId() + " was already used for a different message");
+		}
+		return new Receipt(earlier, true);
 	}
 
 	@Override
