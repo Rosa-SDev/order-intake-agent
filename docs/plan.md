@@ -11,7 +11,7 @@ Each phase ends with working, tested code and commits that can be explained line
 | 4. MCP server | Expose read-only tools to MCP clients | **Done.** Four read-only tools, writes refused by the database; pending orders queried from a real MCP client |
 | 5. Delivery | Make it easy to run and evaluate | **Done.** One command starts everything, CI runs the tests and the demo on every push, README with diagram, results, limitations and demo GIF |
 | 6. Approval page | The owner approves from a page instead of `curl` ([ADR-0008](adr/0008-same-origin-approval-page.md)) | **Done.** A page served by the application lists drafts next to the original message and the inbox, and confirms, rejects and resolves; `/api` accepts only its own origin and `/mcp` still refuses every origin; a message with `<script>` and `<img onerror>` is shown as text under a CSP with no inline script; the demo and README use the page |
-| 7. Robustness | No message is forgotten and none is handled twice ([ADR-0009](adr/0009-recover-interrupted-messages-and-ignore-repeated-ones.md)) | An interrupted message is handled again after a threshold, at most three times; a message sent twice with the same `externalId` holds stock once; the owner can retry a `MODEL_UNAVAILABLE` message from the page; tests cover a stop mid-handling, a sweep racing the request thread, and a repeated message |
+| 7. Robustness | No message is forgotten and none is handled twice ([ADR-0009](adr/0009-recover-interrupted-messages-and-ignore-repeated-ones.md)) | **Done.** An interrupted message is handled again five minutes after its last attempt started, at most three times, then left to the owner as `HANDLING_FAILED`; a message sent twice with the same `externalId` holds stock once; the owner retries a `MODEL_UNAVAILABLE` message from the page; tests cover a stop mid-handling, a sweep racing the request thread, and a repeated message |
 | 8. Evaluation v2 | Numbers that someone else could believe | At least 100 synthetic messages written by at least three people who did not write the prompt, labelled before any run; each model run three times to report variation; the same set with Gemini and a local model through Ollama; the open question of ADR-0005 decided with these runs |
 | 9. WhatsApp channel | Messages arrive from a real channel, and nothing else is exposed | Meta's test number delivers to a webhook that checks `X-Hub-Signature-256` and uses the message identifier as `externalId`; only the webhook path is reachable from outside this machine; a reply reaches the customer only after the owner approves it; Meta's policy on AI in the Business Platform recorded in the ADR |
 
@@ -151,6 +151,28 @@ Carried into later phases:
 - The demo GIF still shows the approval by `curl`. Recording it again needs the model key.
 - The owner still has no identity, `/mcp` asks for no key, and nothing retries an interrupted message.
 
+## Phase 7 outcome
+
+No message is forgotten and none is handled twice
+([ADR-0009](adr/0009-recover-interrupted-messages-and-ignore-repeated-ones.md)).
+
+- Automated, with the sweep's clock moved forward instead of waiting, and a database trigger that
+  makes recording the reading fail: a message interrupted halfway is drafted by the sweep; a sweep
+  under the threshold does nothing; three failures end in `HANDLING_FAILED` in the owner's inbox; a
+  sweep while the request is still in the model, or with a version someone else took, leaves the
+  message alone; four threads racing on one version handle it once; a resolved message is never
+  taken. The same message sent twice, in sequence or four at once, holds stock once; the same
+  `externalId` with another customer or text is refused. The application does not start unless the
+  model's budget is shorter than the threshold.
+- The code review before closing found that the sweep would have taken messages the owner resolved,
+  and that a limit per model call did not bound a handling that calls the model several times. Both
+  were fixed before closing.
+
+Carried into later phases:
+
+- The demo and its GIF do not show "Try again"; it needs the model off and then on.
+- With several instances, their sweeps would repeat reads; the conditional update keeps them correct.
+
 ## Design decisions made outside the original plan
 
 Decisions taken during implementation that the plan, the domain model and the ADRs did not
@@ -273,3 +295,21 @@ The shape of the agent is [ADR-0005](adr/0005-agent-with-gated-tools.md). The
   in Chrome.
 - **The flavor of a draft comes from `GET /api/batches`.** The page needed no change to the API.
 - **The page is in English, like the rest of the project.** The API and the demo already are.
+
+### Phase 7
+
+- **`last_attempt_at`, a column the ADR did not list.** Approved by the owner. The threshold counts
+  from the start of the last attempt, because a clarified message arrived long ago but may be in hand
+  right now; ADR-0009 was corrected in the same commit. Existing rows took `received_at`.
+- **A clarification or a retry starts a new round.** The attempt count goes back to zero, so attempts
+  made before the customer answered do not count against the answer.
+- **The claim is one conditional `UPDATE`.** Of two threads that read the same version, the database
+  gives the row to exactly one, without an exception on the normal path, and the limit of three is in
+  the same statement.
+- **The model's time limit wraps the `ChatModel`, not Gemini's HTTP client.** It stays
+  provider-independent and also bounds Spring AI's retries. It is one budget per handling, since a
+  handling calls the model several times; `model-timeout` is 60 seconds of model time in all.
+- **The sweep is registered with the `Duration` from configuration**, on Spring's single scheduler
+  thread, and runs first a period after start, which recovers what a restart cut.
+- **The same `externalId` for a different message is a `409`.** Answering `200` would hide one
+  customer's order and show another's.
