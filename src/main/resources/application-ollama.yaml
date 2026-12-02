@@ -1,0 +1,21 @@
+# Interprets messages with a local model through Ollama, for the evaluation of ADR-0010. Needs
+# Ollama running with the model already pulled: nothing is downloaded from here.
+spring:
+  ai:
+    model:
+      chat: ollama
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      init:
+        pull-model-strategy: never
+      chat:
+        # Chosen to fit a laptop GPU with 6 GB; see docs/evaluation-report-v2.md for the hardware.
+        model: ${OLLAMA_MODEL:qwen2.5:7b}
+        temperature: 0
+
+order-intake:
+  handling:
+    # A local model on a laptop is slower than a hosted one. The budget stays shorter than
+    # recover-after, as ADR-0009 requires.
+    model-timeout: 3m
+    recover-after: 10m
