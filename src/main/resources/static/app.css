@@ -1,0 +1,368 @@
+/* The owner's approval page. No inline style anywhere: the content security policy refuses it. */
+
+:root {
+	--paper: #fbf6ee;
+	--card: #ffffff;
+	--ink: #2b1d14;
+	--muted: #6b5a4e;
+	--line: #e6dccd;
+	--crust: #b5652b;
+	--crust-ink: #ffffff;
+	--chip: #f3e6d3;
+	--bubble: #e9f5e4;
+	--bubble-line: #cfe6c6;
+	--danger: #a3302a;
+	--success: #2f6b3a;
+	--flag: #fff3d6;
+	--flag-line: #e9c46a;
+	--radius: 14px;
+	--shadow: 0 1px 2px rgb(43 29 20 / 6%), 0 6px 18px rgb(43 29 20 / 6%);
+	color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--paper: #1c1612;
+		--card: #261e18;
+		--ink: #f2e8dc;
+		--muted: #b8a797;
+		--line: #3d322a;
+		--crust: #e08a4c;
+		--crust-ink: #1c1612;
+		--chip: #3a2d22;
+		--bubble: #1f3020;
+		--bubble-line: #2e4a30;
+		--danger: #f07a72;
+		--success: #8fd19b;
+		--flag: #3b3018;
+		--flag-line: #8a6d2b;
+		--shadow: none;
+	}
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: var(--paper);
+	color: var(--ink);
+	font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+[hidden] {
+	display: none !important;
+}
+
+h1,
+h2 {
+	font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+
+.top {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	align-items: end;
+	justify-content: space-between;
+	max-width: 72rem;
+	margin: 0 auto;
+	padding: 2.5rem 1.5rem 1rem;
+	border-bottom: 1px solid var(--line);
+}
+
+.top h1 {
+	margin: 0;
+	font-size: clamp(1.8rem, 4vw, 2.6rem);
+}
+
+.top__lede {
+	margin: 0.25rem 0 0;
+	color: var(--muted);
+}
+
+.top__actions {
+	display: flex;
+	gap: 0.5rem;
+}
+
+main {
+	max-width: 72rem;
+	margin: 0 auto;
+	padding: 1.5rem;
+}
+
+/* ---- Buttons ---- */
+
+.button {
+	min-height: 2.5rem;
+	padding: 0.45rem 1.1rem;
+	border: 1px solid transparent;
+	border-radius: 999px;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.button:focus-visible,
+input:focus-visible {
+	outline: 3px solid var(--crust);
+	outline-offset: 2px;
+}
+
+.button:disabled {
+	opacity: 0.55;
+	cursor: progress;
+}
+
+.button--primary {
+	background: var(--crust);
+	color: var(--crust-ink);
+}
+
+.button--danger {
+	background: transparent;
+	border-color: var(--danger);
+	color: var(--danger);
+}
+
+.button--quiet {
+	background: transparent;
+	border-color: var(--line);
+	color: var(--ink);
+}
+
+/* ---- Notices and the key ---- */
+
+.notice {
+	margin: 0 0 1.5rem;
+	padding: 0.75rem 1rem;
+	border-left: 4px solid var(--muted);
+	border-radius: 6px;
+	background: var(--card);
+	box-shadow: var(--shadow);
+}
+
+.notice[data-kind="error"] {
+	border-left-color: var(--danger);
+}
+
+.notice[data-kind="success"] {
+	border-left-color: var(--success);
+}
+
+.unlock {
+	max-width: 32rem;
+	margin: 2rem auto;
+	padding: 1.75rem;
+	border-radius: var(--radius);
+	background: var(--card);
+	box-shadow: var(--shadow);
+}
+
+.unlock h2 {
+	margin-top: 0;
+}
+
+.unlock p {
+	color: var(--muted);
+}
+
+.unlock label {
+	display: block;
+	margin-bottom: 0.35rem;
+	font-weight: 600;
+}
+
+.unlock__row {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.unlock input {
+	flex: 1;
+	min-width: 0;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	background: var(--paper);
+	color: var(--ink);
+	font: inherit;
+}
+
+/* ---- Queues ---- */
+
+.queue + .queue {
+	margin-top: 3rem;
+}
+
+.queue h2 {
+	display: flex;
+	gap: 0.6rem;
+	align-items: center;
+	margin: 0;
+	font-size: 1.6rem;
+}
+
+.queue__hint {
+	margin: 0.25rem 0 1.25rem;
+	color: var(--muted);
+}
+
+.count:not(:empty) {
+	padding: 0 0.6rem;
+	border-radius: 999px;
+	background: var(--crust);
+	color: var(--crust-ink);
+	font: 700 0.9rem/1.6 system-ui, sans-serif;
+}
+
+.empty {
+	padding: 1.5rem;
+	border: 1px dashed var(--line);
+	border-radius: var(--radius);
+	color: var(--muted);
+	text-align: center;
+}
+
+.cards {
+	display: grid;
+	gap: 1rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.card {
+	padding: 1.25rem;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--card);
+	box-shadow: var(--shadow);
+}
+
+.card__body {
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+	gap: 1.25rem;
+}
+
+@media (max-width: 44rem) {
+	.card__body {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.card__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	justify-content: flex-end;
+	margin-top: 1rem;
+	padding-top: 1rem;
+	border-top: 1px solid var(--line);
+}
+
+/* ---- What the customer wrote: shown as they wrote it, line breaks included ---- */
+
+.bubble {
+	margin: 0;
+	padding: 0.9rem 1rem;
+	border: 1px solid var(--bubble-line);
+	border-radius: 4px var(--radius) var(--radius) var(--radius);
+	background: var(--bubble);
+}
+
+.bubble--none {
+	align-self: start;
+	border-style: dashed;
+	border-color: var(--line);
+	background: transparent;
+	color: var(--muted);
+	font-style: italic;
+}
+
+.bubble__caption,
+.bubble__label {
+	margin: 0 0 0.35rem;
+	color: var(--muted);
+	font-size: 0.85rem;
+}
+
+.bubble__label {
+	margin-top: 0.75rem;
+}
+
+.bubble__text,
+.suggested {
+	margin: 0;
+	font-size: 1.05rem;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.suggested {
+	padding-left: 0.75rem;
+	border-left: 3px solid var(--line);
+	color: var(--muted);
+	font-size: 0.95rem;
+}
+
+/* ---- What the system understood ---- */
+
+.ticket__who {
+	margin: 0;
+	color: var(--muted);
+	font-size: 0.9rem;
+	overflow-wrap: anywhere;
+}
+
+.ticket__what {
+	margin: 0.1rem 0 0.75rem;
+	font-family: Georgia, "Iowan Old Style", serif;
+	font-size: 1.4rem;
+	overflow-wrap: anywhere;
+}
+
+.facts {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 0.3rem 1rem;
+	margin: 0;
+}
+
+.fact {
+	display: contents;
+}
+
+.fact dt {
+	color: var(--muted);
+}
+
+.fact dd {
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
+}
+
+.tag {
+	display: inline-block;
+	margin: 0.25rem 0 0.75rem;
+	padding: 0.1rem 0.7rem;
+	border-radius: 999px;
+	background: var(--chip);
+	font-size: 0.9rem;
+	font-weight: 600;
+}
+
+.flag {
+	margin: 0.9rem 0 0;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid var(--flag-line);
+	border-radius: 8px;
+	background: var(--flag);
+	font-size: 0.92rem;
+}

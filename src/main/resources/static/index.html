@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="referrer" content="no-referrer">
+	<title>Orders to approve</title>
+	<link rel="stylesheet" href="app.css">
+	<!-- No inline script: the content security policy would refuse it (ADR-0008). -->
+	<script type="module" src="app.js"></script>
+</head>
+<body>
+	<header class="top">
+		<div class="top__title">
+			<h1>Orders to approve</h1>
+			<p class="top__lede">Nothing is promised to a customer until you confirm it here.</p>
+		</div>
+		<div class="top__actions" id="session-actions" hidden>
+			<button type="button" class="button button--quiet" id="refresh">Refresh</button>
+			<button type="button" class="button button--quiet" id="forget-key">Forget key</button>
+		</div>
+	</header>
+
+	<main>
+		<p class="notice" id="notice" role="status" aria-live="polite" hidden></p>
+
+		<form class="unlock" id="unlock" hidden>
+			<h2>Unlock</h2>
+			<p>Type the API key of this application. It stays in this tab only, and is gone when the tab closes.</p>
+			<label for="api-key">API key</label>
+			<div class="unlock__row">
+				<input id="api-key" name="api-key" type="password" autocomplete="off" spellcheck="false"
+					minlength="32" required>
+				<button type="submit" class="button button--primary">Unlock</button>
+			</div>
+		</form>
+
+		<div id="queues" hidden>
+			<section class="queue" aria-labelledby="approvals-title">
+				<h2 id="approvals-title">Waiting for approval <span class="count" id="approvals-count"></span></h2>
+				<p class="queue__hint">The draft on the right is what the system understood. Read the customer's own
+					words on the left before confirming.</p>
+				<ol class="cards" id="approvals"></ol>
+				<p class="empty" id="approvals-empty" hidden>No draft is waiting for you.</p>
+			</section>
+
+			<section class="queue" aria-labelledby="inbox-title">
+				<h2 id="inbox-title">Inbox <span class="count" id="inbox-count"></span></h2>
+				<p class="queue__hint">Messages the agent did not turn into a draft, with the reason. Resolve one once
+					you have dealt with it.</p>
+				<ol class="cards" id="inbox"></ol>
+				<p class="empty" id="inbox-empty" hidden>The inbox is empty.</p>
+			</section>
+		</div>
+	</main>
+</body>
+</html>
