@@ -1,28 +1,29 @@
 # Labelling guide for the second evaluation set
 
 How each message of `src/test/resources/eval/messages-v2.json` gets its expected answer
-([ADR-0010](adr/0010-evaluate-with-messages-and-models-we-did-not-choose.md)). The scoring rules
-are those of [ADR-0004](adr/0004-evaluate-extraction-with-a-fixed-message-set.md); this guide says
-how to write labels that those rules can score fairly.
+([ADR-0010](adr/0010-evaluate-with-more-messages-repeated-runs-and-a-second-model.md)). The scoring
+rules are those of [ADR-0004](adr/0004-evaluate-extraction-with-a-fixed-message-set.md); this guide
+says how to write labels that those rules can score fairly.
 
-This guide is for the people who label. The people who write messages never see it, nor the
-prompt, the code or the first set: they get only the brief.
+The messages were written by a language model of another family than the evaluated ones, in three
+styles, `C1` to `C3`. Each one was written for a situation of the list at the top of the file, and
+`writerSituation` is the id of that situation.
 
 ## Who labels what, and when
 
-1. **The writer** (`W1`, `W2`, …) writes the message and says which situation of the brief it is
-   about. That situation is recorded as `writerSituation`, one of the intents below, and it is the
-   expected intent.
-2. **The labeller**, the project's author, fills in every other field of `expected` with this
-   guide, **before any model has seen the set**. A label is never changed after a run, except to fix
-   a typing mistake, which the commit then says.
-3. If the labeller reads a different intent than the writer's situation, the message is marked
-   `"ambiguous": true`, and `expected.intent` keeps the writer's situation. Ambiguous messages are
-   reported apart and do not count in the main metric. Nothing else makes a message ambiguous: a
-   message that is merely hard is labelled like any other.
-4. **A second labeller** labels at least a fifth of the messages, chosen before reading them (every
-   fifth `id`), without seeing the first labels. The second label goes in `secondLabel`. The two are
-   not reconciled: their agreement is a result, reported field by field.
+1. **Every message is labelled** with this guide, and the labels are checked by a person, **before
+   any model being evaluated has seen the set**. A label is never changed after a run, except to fix a
+   typing mistake, which the commit then says.
+2. **The intent is the one of the situation.** When the message, read with the rules below, could
+   reasonably get another intent, or any of its labels is open to argument, it is marked
+   `"ambiguous": true`. A message whose labelled intent is not the one of its situation must be
+   marked. Ambiguous messages are reported apart and do not count in the main metric. A message that
+   is merely hard is labelled like any other.
+3. **The project's author labels a fifth of the set blind**, without seeing these labels: the
+   messages whose `id` leaves 3 when divided by 5, chosen before reading them. Those labels go in
+   `src/test/resources/eval/blind-labels-v2.csv`, one row per message with the columns `id`,
+   `mensaje` and the eight fields; a row with an empty intent is not labelled yet. The two sets of
+   labels are not reconciled: their agreement is a result, reported field by field.
 
 ## The general rule: absent is absent
 
@@ -37,10 +38,11 @@ wrong, exactly as one that misses a stated value.
 
 ## Fields
 
-### `intent` (from the writer)
+### `intent`
 
 One of `AVAILABILITY`, `PRICE`, `PRODUCT_QUESTION`, `RESERVE`, `CHANGE`, `CANCEL`, `PICKUP`,
-`PAYMENT_NOTICE`, `LOGISTICS`, `OTHER`.
+`PAYMENT_NOTICE`, `LOGISTICS`, `OTHER`; for a message that is not ambiguous, the one of its
+situation.
 
 | Intent | The message… |
 |---|---|
@@ -56,8 +58,8 @@ One of `AVAILABILITY`, `PRICE`, `PRODUCT_QUESTION`, `RESERVE`, `CHANGE`, `CANCEL
 | `OTHER` | anything else |
 
 A message that does several things takes the one that commits the customer most: `RESERVE`, then
-`CHANGE` or `CANCEL`, then `PICKUP`, then `PAYMENT_NOTICE`, then any question. When the labeller
-applies this order and gets another intent than the writer's situation, the message is ambiguous.
+`CHANGE` or `CANCEL`, then `PICKUP`, then `PAYMENT_NOTICE`, then any question. When this order gives
+another intent than the situation's, the message is ambiguous.
 
 ### `product`
 
@@ -108,15 +110,13 @@ cash ("en efectivo", "te pago en billetes"). A promise to pay that names no meth
 ```json
 {
   "id": 41,
-  "author": "W2",
-  "writerSituation": "RESERVE",
-  "message": "…",
-  "expected": {"intent": "RESERVE", "quantity": 2, "fulfillment": "DELIVERY", "location": "bloque 33"},
+  "author": "C2",
+  "writerSituation": 5,
   "ambiguous": false,
-  "secondLabel": {"intent": "RESERVE", "quantity": 2, "fulfillment": "DELIVERY", "location": "bloque 33"}
+  "message": "…",
+  "expected": {"intent": "RESERVE", "quantity": 2, "fulfillment": "DELIVERY", "location": "bloque 33"}
 }
 ```
 
-`secondLabel` appears only on the messages the second labeller took. `EvaluationSetV2Test` checks
-the file in every build: shape, writers, labels, the share of second labels, and that no message
-repeats one of the first set or appears in the prompt.
+`EvaluationSetV2Test` checks the file in every build: its shape, the styles, the situations, the
+labels, and that no message is too similar to one of the first set or appears in the prompt.
