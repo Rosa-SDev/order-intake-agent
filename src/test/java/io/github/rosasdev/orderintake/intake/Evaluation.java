@@ -12,6 +12,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import io.github.rosasdev.orderintake.reservation.Fulfillment;
+import io.github.rosasdev.orderintake.reservation.PaymentMethod;
+
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -99,6 +102,38 @@ public final class Evaluation {
 					.append("\" — ").append(result.describe()).append('\n');
 		}
 		return report.toString();
+	}
+
+	/**
+	 * Which fields of an answer are right, by the rules of ADR-0004, in a fixed order. Every
+	 * field is wrong when there was no valid answer.
+	 */
+	static Map<String, Boolean> fieldsRight(Expected expected, MessageInterpretation actual) {
+		return new Result(new Case(0, "", expected), actual).fields();
+	}
+
+	/** What an answer got wrong, field by field, or that there was no valid answer. */
+	static String describeWrong(Expected expected, MessageInterpretation actual) {
+		return new Result(new Case(0, "", expected), actual).describe();
+	}
+
+	/**
+	 * Which fields two labellers agree on. The rules are those of the scoring, applied both ways,
+	 * so that place and time agree when the words of either label are in the other.
+	 */
+	static Map<String, Boolean> agreement(Expected one, Expected other) {
+		Map<String, Boolean> oneWay = fieldsRight(one, asAnswer(other));
+		Map<String, Boolean> otherWay = fieldsRight(other, asAnswer(one));
+		Map<String, Boolean> agreed = new LinkedHashMap<>();
+		oneWay.forEach((field, right) -> agreed.put(field, right || otherWay.get(field)));
+		return agreed;
+	}
+
+	private static MessageInterpretation asAnswer(Expected label) {
+		return new MessageInterpretation(label.intent(), label.product(), label.quantity(),
+				(label.fulfillment() == null) ? null : Fulfillment.valueOf(label.fulfillment()), label.location(),
+				label.timeWindow(), (label.paymentMethod() == null) ? null : PaymentMethod.valueOf(label.paymentMethod()),
+				Boolean.TRUE.equals(label.creditRequested()));
 	}
 
 	private static String percent(double share) {
