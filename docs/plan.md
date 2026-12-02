@@ -11,6 +11,9 @@ Each phase ends with working, tested code and commits that can be explained line
 | 4. MCP server | Expose read-only tools to MCP clients | **Done.** Four read-only tools, writes refused by the database; pending orders queried from a real MCP client |
 | 5. Delivery | Make it easy to run and evaluate | **Done.** One command starts everything, CI runs the tests and the demo on every push, README with diagram, results, limitations and demo GIF |
 | 6. Approval page | The owner approves from a page instead of `curl` ([ADR-0008](adr/0008-same-origin-approval-page.md)) | **Done.** A page served by the application lists drafts next to the original message and the inbox, and confirms, rejects and resolves; `/api` accepts only its own origin and `/mcp` still refuses every origin; a message with `<script>` and `<img onerror>` is shown as text under a CSP with no inline script; the demo and README use the page |
+| 7. Robustness | No message is forgotten and none is handled twice ([ADR-0009](adr/0009-recover-interrupted-messages-and-ignore-repeated-ones.md)) | An interrupted message is handled again after a threshold, at most three times; a message sent twice with the same `externalId` holds stock once; the owner can retry a `MODEL_UNAVAILABLE` message from the page; tests cover a stop mid-handling, a sweep racing the request thread, and a repeated message |
+| 8. Evaluation v2 | Numbers that someone else could believe | At least 100 synthetic messages written by at least three people who did not write the prompt, labelled before any run; each model run three times to report variation; the same set with Gemini and a local model through Ollama; the open question of ADR-0005 decided with these runs |
+| 9. WhatsApp channel | Messages arrive from a real channel, and nothing else is exposed | Meta's test number delivers to a webhook that checks `X-Hub-Signature-256` and uses the message identifier as `externalId`; only the webhook path is reachable from outside this machine; a reply reaches the customer only after the owner approves it; Meta's policy on AI in the Business Platform recorded in the ADR |
 
 ## Planned ADRs
 
@@ -20,6 +23,9 @@ Each phase ends with working, tested code and commits that can be explained line
 | 0002 | Why do agent-created orders require human approval? |
 | 0003 | Which LLM provider, and how do we keep the system provider-independent? |
 | 0004 | How do we evaluate extraction quality and catch regressions? |
+| 0009 | How is a message recovered after an interruption, and ignored when it arrives twice? |
+| 0010 | How do we evaluate with messages and models we did not choose? |
+| 0011 | How does a channel reach the agent without exposing the rest of the application? |
 
 ## Phase 1 outcome
 
