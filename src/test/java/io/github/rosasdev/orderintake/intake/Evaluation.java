@@ -18,7 +18,7 @@ import tools.jackson.databind.json.JsonMapper;
  * Scores interpretations against the labelled set, per ADR-0004. Contains no call to a
  * model, so the scoring itself is tested like any other code.
  */
-final class Evaluation {
+public final class Evaluation {
 
 	static final double TARGET = 0.90;
 
@@ -105,14 +105,14 @@ final class Evaluation {
 		return String.format(Locale.ROOT, "%.1f%%", share * 100);
 	}
 
-	record Dataset(List<String> catalog, List<Case> messages) {
+	public record Dataset(List<String> catalog, List<Case> messages) {
 	}
 
-	record Case(int id, String message, Expected expected) {
+	public record Case(int id, String message, Expected expected) {
 	}
 
 	/** {@code creditRequested} is boxed so that a label can leave it out, meaning false. */
-	record Expected(Intent intent, String product, Integer quantity, String fulfillment, String location,
+	public record Expected(Intent intent, String product, Integer quantity, String fulfillment, String location,
 			String timeWindow, String paymentMethod, Boolean creditRequested) {
 	}
 
