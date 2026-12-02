@@ -1,9 +1,11 @@
 package io.github.rosasdev.orderintake.intake;
 
+import java.time.Duration;
 import java.util.List;
 
 import io.github.rosasdev.orderintake.reservation.Fulfillment;
 import io.github.rosasdev.orderintake.reservation.PaymentMethod;
+import io.github.rosasdev.orderintake.shared.HandlingProperties;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 
@@ -30,12 +32,15 @@ class MessageInterpreterTest {
 
 	private static final Validator VALIDATOR = Validation.buildDefaultValidatorFactory().getValidator();
 
+	private static final ModelCallLimit LIMIT = new ModelCallLimit(
+			new HandlingProperties(Duration.ofSeconds(5), Duration.ofMinutes(5)));
+
 	private static MessageInterpreter interpreterUsing(ChatModel model) {
 		StaticListableBeanFactory beans = new StaticListableBeanFactory();
 		if (model != null) {
 			beans.addBean("chatModel", model);
 		}
-		return new MessageInterpreter(beans.getBeanProvider(ChatModel.class), VALIDATOR);
+		return new MessageInterpreter(beans.getBeanProvider(ChatModel.class), VALIDATOR, LIMIT);
 	}
 
 	private static MessageInterpretation interpretationOf(String answer) {
@@ -131,6 +136,33 @@ class MessageInterpreterTest {
 
 		assertThatExceptionOfType(InterpreterUnavailableException.class)
 				.isThrownBy(() -> interpreterUsing(failing).interpret("hola", CATALOG));
+	}
+
+	@Test
+	void reportsAModelThatTakesTooLongAsUnavailable() {
+		ModelCallLimit shortLimit = new ModelCallLimit(
+				new HandlingProperties(Duration.ofMillis(100), Duration.ofMinutes(5)));
+		StaticListableBeanFactory beans = new StaticListableBeanFactory();
+		beans.addBean("chatModel", (ChatModel) prompt -> {
+			try {
+				Thread.sleep(Duration.ofMinutes(1));
+			}
+			catch (InterruptedException ex) {
+				Thread.currentThread().interrupt();
+			}
+			throw new IllegalStateException("interrupted");
+		});
+		MessageInterpreter interpreter = new MessageInterpreter(beans.getBeanProvider(ChatModel.class), VALIDATOR,
+				shortLimit);
+
+		try {
+			assertThatExceptionOfType(InterpreterUnavailableException.class)
+				.isThrownBy(() -> interpreter.interpret("hola", CATALOG))
+				.withRootCauseInstanceOf(ModelCallLimit.ModelTimeoutException.class);
+		}
+		finally {
+			shortLimit.stop();
+		}
 	}
 
 	@Test

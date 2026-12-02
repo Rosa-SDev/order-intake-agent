@@ -76,9 +76,12 @@ public class MessageInterpreter {
 
 	private final Validator validator;
 
-	public MessageInterpreter(ObjectProvider<ChatModel> chatModel, Validator validator) {
+	private final ModelCallLimit limit;
+
+	public MessageInterpreter(ObjectProvider<ChatModel> chatModel, Validator validator, ModelCallLimit limit) {
 		this.chatModel = chatModel;
 		this.validator = validator;
+		this.limit = limit;
 	}
 
 	/**
@@ -88,7 +91,8 @@ public class MessageInterpreter {
 	 * customer's wording can be matched to one
 	 * @throws IllegalArgumentException if the message is blank or too long
 	 * @throws MessageNotUnderstoodException if the model never gave a valid answer
-	 * @throws InterpreterUnavailableException if there is no model, or the call failed
+	 * @throws InterpreterUnavailableException if there is no model, or the call failed or
+	 * took too long
 	 */
 	public MessageInterpretation interpret(String message, List<String> catalog) {
 		requireUsable(message);
@@ -96,7 +100,7 @@ public class MessageInterpreter {
 		if (model == null) {
 			throw new InterpreterUnavailableException("no chat model is configured; activate the gemini profile");
 		}
-		MessageInterpretation interpretation = ask(model, message, catalog);
+		MessageInterpretation interpretation = ask(this.limit.limit(model), message, catalog);
 		requireValid(interpretation);
 		return interpretation;
 	}

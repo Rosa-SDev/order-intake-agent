@@ -7,6 +7,7 @@ import io.github.rosasdev.orderintake.intake.IntakeService;
 import io.github.rosasdev.orderintake.intake.IntakeService.Intake;
 import io.github.rosasdev.orderintake.intake.InterpreterUnavailableException;
 import io.github.rosasdev.orderintake.intake.MessageNotUnderstoodException;
+import io.github.rosasdev.orderintake.intake.ModelCallLimit;
 import io.github.rosasdev.orderintake.intake.OrderDraft;
 import io.github.rosasdev.orderintake.message.InboundMessage;
 import io.github.rosasdev.orderintake.message.MessageHandler;
@@ -62,14 +63,17 @@ public class OrderAgent implements MessageHandler {
 
 	private final Validator validator;
 
+	private final ModelCallLimit limit;
+
 	OrderAgent(IntakeService intake, MessageService messages, ProductService products, CatalogReplies replies,
-			ObjectProvider<ChatModel> chatModel, Validator validator) {
+			ObjectProvider<ChatModel> chatModel, Validator validator, ModelCallLimit limit) {
 		this.intake = intake;
 		this.messages = messages;
 		this.products = products;
 		this.replies = replies;
 		this.chatModel = chatModel;
 		this.validator = validator;
+		this.limit = limit;
 	}
 
 	@Override
@@ -121,7 +125,7 @@ public class OrderAgent implements MessageHandler {
 			return;
 		}
 		try {
-			ChatClient.create(this.chatModel.getObject())
+			ChatClient.create(this.limit.limit(this.chatModel.getObject()))
 					.prompt()
 					.messages(new SystemMessage(instructions()), new UserMessage(text))
 					.tools(tools)

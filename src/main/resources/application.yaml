@@ -35,6 +35,13 @@ spring:
 # Sent in X-API-Key on every request to /api; see docs/adr/0007. Empty refuses to start.
 order-intake:
   api-key: ${ORDER_INTAKE_API_KEY:}
+  # See docs/adr/0009. The application does not start unless model-timeout is the shorter.
+  handling:
+    # The longest one call to the model may take, its retries included. A handling makes a
+    # few calls, so recover-after leaves room for several.
+    model-timeout: 30s
+    # A message still RECEIVED this long after its last attempt started is handled again.
+    recover-after: 5m
 
 # Nobody logs in, so only this machine can reach the application. SERVER_ADDRESS overrides it.
 server:
