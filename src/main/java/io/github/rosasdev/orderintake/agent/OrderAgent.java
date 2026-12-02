@@ -102,6 +102,12 @@ public class OrderAgent implements MessageHandler {
 	}
 
 	@Override
+	public InboundMessage retry(Long messageId) {
+		this.messages.retry(messageId);
+		return handle(this.messages.find(messageId));
+	}
+
+	@Override
 	public InboundMessage resume(Long messageId, long version) {
 		return handle(messageId, version);
 	}

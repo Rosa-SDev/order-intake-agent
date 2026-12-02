@@ -41,6 +41,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -371,6 +372,38 @@ class OrderAgentTest {
 				.content("{\"customerId\":" + this.customerId + ",\"text\":\" \"}")).andExpect(status().isBadRequest());
 		this.mvc.perform(post("/api/messages").contentType(MediaType.APPLICATION_JSON)
 				.content("{\"customerId\":999999,\"text\":\"hola\"}")).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void triesAgainWhenTheOwnerAsksOnceTheModelIsBack() throws Exception {
+		InboundMessage unanswered = receive("me guardas 2");
+		assertLeftToOwner(unanswered, ReviewReason.MODEL_UNAVAILABLE);
+		this.model.interprets(TWO_VANILLA).thenCalls("createDraftOrder", TWO_VANILLA_ARGUMENTS);
+
+		this.mvc.perform(post("/api/messages/{id}/retry", unanswered.getId()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("DRAFTED"))
+				.andExpect(jsonPath("$.reviewReason").value(nullValue()))
+				.andExpect(jsonPath("$.reservationId").isNumber());
+
+		assertThat(this.reservations.findAll()).hasSize(1);
+		assertThat(this.messages.find(unanswered.getId()).getHandlingAttempts()).isEqualTo(1);
+	}
+
+	@Test
+	void triesNothingElseAgain() throws Exception {
+		this.model.interprets(TWO_VANILLA).thenCalls("createDraftOrder", TWO_VANILLA_ARGUMENTS);
+		Long drafted = receive("me guardas 2").getId();
+		this.model.reset();
+		this.model.interprets("{\"intent\":\"CANCEL\",\"creditRequested\":false}");
+		Long notAnOrder = receive("ya no las quiero").getId();
+
+		this.mvc.perform(post("/api/messages/{id}/retry", drafted)).andExpect(status().isConflict());
+		this.mvc.perform(post("/api/messages/{id}/retry", notAnOrder)).andExpect(status().isConflict());
+		this.mvc.perform(post("/api/messages/{id}/retry", 999999)).andExpect(status().isNotFound());
+
+		assertThat(this.messages.find(notAnOrder).getReviewReason()).isEqualTo(ReviewReason.NOT_AN_ORDER);
+		assertThat(this.reservations.findAll()).hasSize(1);
 	}
 
 	@Test

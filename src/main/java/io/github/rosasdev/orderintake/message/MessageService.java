@@ -126,6 +126,10 @@ public class MessageService {
 		require(messageId).clarify(answer, this.clock.instant());
 	}
 
+	public void retry(Long messageId) {
+		require(messageId).retry(this.clock.instant());
+	}
+
 	public void leaveToOwner(Long messageId, ReviewReason reason) {
 		require(messageId).leaveToOwner(reason);
 	}

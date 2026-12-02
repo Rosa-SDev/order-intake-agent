@@ -207,10 +207,16 @@ function inboxCard(message) {
 			el('blockquote', { className: 'suggested', text: message.suggestedReply }));
 	}
 
-	const actions = el('div', { className: 'card__actions' },
-		actionButton('Resolve', 'button--quiet', () => act(card,
-			() => api('POST', `/api/messages/${encodeURIComponent(message.id)}/resolve`),
-			`Resolved the message of ${message.customerAlias}.`)));
+	const actions = el('div', { className: 'card__actions' });
+	// Only a message no model answered is worth another try; the rest were read and judged.
+	if (message.status === 'NEEDS_OWNER' && message.reviewReason === 'MODEL_UNAVAILABLE') {
+		actions.append(actionButton('Try again', 'button--primary', () => act(card,
+			() => api('POST', `/api/messages/${encodeURIComponent(message.id)}/retry`),
+			`Tried the message of ${message.customerAlias} again.`)));
+	}
+	actions.append(actionButton('Resolve', 'button--quiet', () => act(card,
+		() => api('POST', `/api/messages/${encodeURIComponent(message.id)}/resolve`),
+		`Resolved the message of ${message.customerAlias}.`)));
 
 	card.append(el('div', { className: 'card__body' },
 		customerWords(message.text, message.clarifications, message.receivedAt), notes), actions);

@@ -74,6 +74,15 @@ class MessageController {
 		return MessageResponse.of(this.messages.find(id));
 	}
 
+	/**
+	 * The owner asks for another try at a message that no model answered, once the model is
+	 * back. 409 for any other message: nothing else is tried again (ADR-0009).
+	 */
+	@PostMapping("/api/messages/{id}/retry")
+	MessageResponse retry(@PathVariable Long id) {
+		return MessageResponse.of(this.handler.retry(id));
+	}
+
 	/** The owner has dealt with it. 409 while it has a draft to confirm or reject. */
 	@PostMapping("/api/messages/{id}/resolve")
 	MessageResponse resolve(@PathVariable Long id) {

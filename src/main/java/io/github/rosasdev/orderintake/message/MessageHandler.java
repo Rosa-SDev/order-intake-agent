@@ -20,6 +20,14 @@ public interface MessageHandler {
 	InboundMessage clarify(Long messageId, String answer);
 
 	/**
+	 * Handles again, because the owner asked, a message that no model answered.
+	 *
+	 * @throws io.github.rosasdev.orderintake.shared.DomainRuleViolationException if it is
+	 * not one
+	 */
+	InboundMessage retry(Long messageId);
+
+	/**
 	 * Handles again a message whose handling stopped halfway, if it is still the version
 	 * that was read. Otherwise someone else took it, and it is returned as it is.
 	 */

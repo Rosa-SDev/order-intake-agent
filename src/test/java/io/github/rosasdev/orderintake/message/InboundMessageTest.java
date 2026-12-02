@@ -121,6 +121,39 @@ class InboundMessageTest {
 	}
 
 	@Test
+	void isTriedAgainWhenTheOwnerAsksAfterNoModelAnswered() {
+		this.message.leaveToOwner(ReviewReason.MODEL_UNAVAILABLE);
+		Instant later = NOW.plusSeconds(600);
+
+		this.message.retry(later);
+
+		assertThat(this.message.getStatus()).isEqualTo(MessageStatus.RECEIVED);
+		assertThat(this.message.getReviewReason()).isNull();
+		assertThat(this.message.getHandlingAttempts()).isZero();
+		assertThat(this.message.getLastAttemptAt()).isEqualTo(later);
+	}
+
+	@ParameterizedTest
+	@EnumSource(value = ReviewReason.class, names = "MODEL_UNAVAILABLE", mode = EnumSource.Mode.EXCLUDE)
+	void isNotTriedAgainWhenItWasReadAndJudged(ReviewReason reason) {
+		this.message.leaveToOwner(reason);
+
+		assertThatExceptionOfType(DomainRuleViolationException.class).isThrownBy(() -> this.message.retry(NOW));
+		assertThat(this.message.getStatus()).isEqualTo(MessageStatus.NEEDS_OWNER);
+		assertThat(this.message.getReviewReason()).isEqualTo(reason);
+	}
+
+	@Test
+	void isNotTriedAgainWhileReceivedOrOnceResolved() {
+		assertThatExceptionOfType(DomainRuleViolationException.class).isThrownBy(() -> this.message.retry(NOW));
+
+		this.message.leaveToOwner(ReviewReason.MODEL_UNAVAILABLE);
+		this.message.resolve(NOW);
+
+		assertThatExceptionOfType(DomainRuleViolationException.class).isThrownBy(() -> this.message.retry(NOW));
+	}
+
+	@Test
 	void doesNotGiveUpWhileAttemptsAreLeft() {
 		assertThat(this.message.hasAttemptsLeft()).isTrue();
 

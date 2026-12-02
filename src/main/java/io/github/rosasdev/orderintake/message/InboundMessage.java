@@ -184,6 +184,25 @@ public class InboundMessage {
 		this.lastAttemptAt = when;
 	}
 
+	/**
+	 * The owner asks for another try after no model answered. Only then: any other message
+	 * left to her was read and judged, and trying again would only spend quota. It starts a
+	 * new round, like a clarification.
+	 */
+	public void retry(Instant when) {
+		if (this.resolvedAt != null) {
+			throw new DomainRuleViolationException("the message was already resolved");
+		}
+		if (this.status != MessageStatus.NEEDS_OWNER || this.reviewReason != ReviewReason.MODEL_UNAVAILABLE) {
+			throw new DomainRuleViolationException(
+					"only a message left to the owner because no model answered can be retried");
+		}
+		this.reviewReason = null;
+		this.status = MessageStatus.RECEIVED;
+		this.handlingAttempts = 0;
+		this.lastAttemptAt = when;
+	}
+
 	/** Every attempt of this round stopped halfway, so a person takes it from here. */
 	public void handlingFailed() {
 		if (hasAttemptsLeft()) {

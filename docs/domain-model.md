@@ -87,6 +87,7 @@ Any other transition is rejected with a domain error.
 | `POST` | `/api/messages` | Receive a customer message and handle it. With an `externalId` already stored, `200` with that message and nothing else |
 | `GET` | `/api/messages` · `?open=true` · `/{id}` | List messages, the owner's inbox, one message |
 | `POST` | `/api/messages/{id}/clarifications` | What the customer answered when asked |
+| `POST` | `/api/messages/{id}/retry` | Handle again a message left to the owner as `MODEL_UNAVAILABLE`; `409` for any other |
 | `POST` | `/api/messages/{id}/resolve` | The owner has dealt with it |
 
 Every endpoint needs the `X-API-Key` header and a caller on this machine; otherwise `401`, `403`
@@ -95,7 +96,7 @@ application's own: a request with an `Origin` passes only if it equals the reque
 `Host` ([ADR-0008](adr/0008-same-origin-approval-page.md)).
 
 The approval page at `/` is static and uses only `GET /api/approvals`, `GET /api/messages?open=true`,
-`GET /api/batches`, `/confirm`, `/reject` and `/resolve`.
+`GET /api/batches`, `/confirm`, `/reject`, `/retry` and `/resolve`.
 
 ## MCP tools
 
