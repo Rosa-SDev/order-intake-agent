@@ -15,11 +15,13 @@ KEY=${ORDER_INTAKE_API_KEY:-$(from_env ORDER_INTAKE_API_KEY)}
 step() { printf '\n\033[1;36m%s\033[0m\n' "$*"; sleep "${DEMO_PAUSE:-0}"; }
 fail() { printf 'FAILED: %s\n' "$*" >&2; exit 1; }
 
-# api METHOD PATH [BODY]. The body goes through stdin, so accents survive any terminal.
+# api METHOD PATH [BODY [CURL OPTION...]]. The body goes through stdin, so accents survive any terminal.
 api() {
-	printf '%s' "${3:-}" | curl --silent --show-error --fail-with-body --max-time 120 -X "$1" "$BASE$2" \
-		-H "X-API-Key: $KEY" -H 'Content-Type: application/json' --data-binary @- \
-		|| fail "$1 $2"
+	local method=$1 path=$2 body=${3:-}
+	shift $(($# < 3 ? $# : 3))
+	printf '%s' "$body" | curl --silent --show-error --fail-with-body --max-time 120 -X "$method" "$BASE$path" \
+		-H "X-API-Key: $KEY" -H 'Content-Type: application/json' --data-binary @- "$@" \
+		|| fail "$method $path"
 }
 status() { curl --silent --output /dev/null --write-out '%{http_code}' --max-time 20 -X POST "$@"; }
 expect() { [ "$2" = "$3" ] || fail "$1: expected $2, got $3"; printf '  %-48s %s\n' "$1" "$3"; }
@@ -66,11 +68,19 @@ reservation=$(api GET "/api/reservations/$draft")
 show "$reservation" id status quantity unitPrice total paymentStatus
 expect 'nothing is confirmed yet' DRAFT "$(printf '%s' "$reservation" | field status)"
 
-step '5. Only the owner can confirm it'
+step '5. Only the owner can confirm it, from the approval page'
+headers=$(curl --silent --show-error --fail --max-time 20 --dump-header - --output /dev/null "$BASE/") \
+	|| fail "GET $BASE/"
+policy=no
+printf '%s' "$headers" | grep -qi "^content-security-policy: default-src 'self'; frame-ancestors 'none'" && policy=yes
+expect 'the page refuses inline script and framing' yes "$policy"
 expect 'confirm without the key' 401 "$(status "$BASE/api/reservations/$draft/confirm")"
-expect 'confirm from a web page, even with the key' 403 \
+expect 'confirm from another web page, even with the key' 403 \
 	"$(status "$BASE/api/reservations/$draft/confirm" -H "X-API-Key: $KEY" -H 'Origin: https://attacker.example')"
-expect 'confirm with the key' CONFIRMED "$(api POST "/api/reservations/$draft/confirm" | field status)"
+# What the page sends when the owner clicks Confirm: its own origin, and the key she typed.
+expect 'confirm from the page, with the key' CONFIRMED \
+	"$(api POST "/api/reservations/$draft/confirm" '' -H "Origin: $BASE" | field status)"
+printf '  open %s and type the key to do the same by hand\n' "$BASE"
 
 step '6. Who did what'
 events=$(api GET "/api/reservations/$draft/events")

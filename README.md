@@ -30,7 +30,7 @@ flowchart TD
     answer --> inbox["Owner's inbox,<br/>with a reason"]
     draft --> owner{{Owner}}
     inbox --> owner
-    owner -->|approves, with the API key| confirmed[CONFIRMED]
+    owner -->|approves on the page, with the API key| confirmed[CONFIRMED]
     owner -->|rejects| rejected[REJECTED]
     mcp["MCP client<br/>read-only, this machine only"] -.->|/mcp| draft
     mcp -.-> inbox
@@ -49,12 +49,20 @@ docker compose up --build --wait
 The demo walks through one order: a message, a draft, two refused confirmations, the approval and
 its audit trail. It needs bash, which on Windows comes with Git.
 
+### Approve orders
+
+Open <http://localhost:8080> and type the key from `.env`. The page lists the drafts waiting for
+approval next to what the customer wrote, and the inbox with the reason each message is there. From
+it you confirm or reject a draft and resolve a message. The key stays in that browser tab and is gone
+when the tab closes. The page shows what customers wrote as text only, under a policy that refuses
+inline script ([ADR-0008](docs/adr/0008-same-origin-approval-page.md)).
+
 Without `GEMINI_API_KEY` the model is off: everything starts, and messages go to the owner's inbox
 marked `MODEL_UNAVAILABLE`. With a [free key](https://aistudio.google.com/apikey) in `.env`, the
 agent handles them. On the free tier, what is sent may be used by the provider: send synthetic
 messages only.
 
-Every request to `/api` needs the key:
+Everything else is in the API, and every request to `/api` needs the key:
 
 ```
 curl -H "X-API-Key: $ORDER_INTAKE_API_KEY" http://localhost:8080/api/approvals
@@ -110,8 +118,11 @@ GEMINI_API_KEY=... ./mvnw test -Dtest=ExtractionEvaluationTest -Deval=true
 - **The key says that a caller knows it, not who they are.** The audit trail says `OWNER` or `AGENT`,
   never a name. A program running as the owner can read the key
   ([ADR-0007](docs/adr/0007-api-key-for-the-rest-api.md)).
-- **One person, one machine.** HTTP without TLS, on loopback. Publishing it needs TLS, a login and
-  authentication for `/mcp`.
+- **One person, one machine.** HTTP without TLS, on loopback, so the approval page is not reachable
+  from a phone. Publishing it needs TLS, a login and authentication for `/mcp`.
+- **The key lives in a browser tab while the page is open.** A script running on the page could read
+  it; the content security policy and showing customer text only as text are what keep one from
+  running there.
 - **One flavor and one batch per order.** Anything else goes to the owner.
 - **An interrupted message is not retried.** It stays in the inbox for the owner.
 - **No channel is connected.** Messages arrive through the API, and replies are suggested, not sent.
