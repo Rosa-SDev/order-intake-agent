@@ -29,19 +29,20 @@ public interface InboundMessageRepository extends Repository<InboundMessage, Lon
 	@EntityGraph(attributePaths = { "customer", "reservation" })
 	List<InboundMessage> findByReservationIdIn(List<Long> reservationIds);
 
-	List<InboundMessage> findByStatusAndLastAttemptAtBeforeOrderByReceivedAtAscIdAsc(MessageStatus status,
-			Instant startedBefore);
+	List<InboundMessage> findByStatusAndResolvedAtIsNullAndLastAttemptAtBeforeOrderByReceivedAtAscIdAsc(
+			MessageStatus status, Instant startedBefore);
 
 	/**
 	 * Takes a message for one more attempt, in a single conditional update: it succeeds only
 	 * for the version the caller read, so of two threads that read the same version, exactly
-	 * one gets 1 and the other 0.
+	 * one gets 1 and the other 0. A message the owner resolved is hers, and is never taken.
 	 */
 	@Modifying(flushAutomatically = true, clearAutomatically = true)
 	@Query("""
 			update InboundMessage m
 			   set m.handlingAttempts = m.handlingAttempts + 1, m.lastAttemptAt = :now, m.version = m.version + 1
-			 where m.id = :id and m.version = :version and m.status = :status and m.handlingAttempts < :maxAttempts
+			 where m.id = :id and m.version = :version and m.status = :status and m.resolvedAt is null
+			   and m.handlingAttempts < :maxAttempts
 			""")
 	int startAttempt(Long id, long version, MessageStatus status, int maxAttempts, Instant now);
 

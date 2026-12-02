@@ -75,11 +75,14 @@ public class MessageService {
 				InboundMessage.MAX_HANDLING_ATTEMPTS, this.clock.instant()) == 1;
 	}
 
-	/** Messages still {@code RECEIVED} whose last attempt started before the given time. */
+	/**
+	 * Messages still {@code RECEIVED} and not resolved whose last attempt started before the
+	 * given time. One the owner resolved is hers, even if nothing handled it.
+	 */
 	@Transactional(readOnly = true)
 	public List<InboundMessage> findInterrupted(Instant lastAttemptBefore) {
-		return this.messages.findByStatusAndLastAttemptAtBeforeOrderByReceivedAtAscIdAsc(MessageStatus.RECEIVED,
-				lastAttemptBefore);
+		return this.messages.findByStatusAndResolvedAtIsNullAndLastAttemptAtBeforeOrderByReceivedAtAscIdAsc(
+				MessageStatus.RECEIVED, lastAttemptBefore);
 	}
 
 	/**

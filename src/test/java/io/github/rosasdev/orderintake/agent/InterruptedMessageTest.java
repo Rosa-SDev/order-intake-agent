@@ -214,6 +214,20 @@ class InterruptedMessageTest {
 	}
 
 	@Test
+	void leavesAloneAMessageTheOwnerResolved() {
+		Long id = interrupted("me guardas 2");
+		this.messages.resolve(id);
+
+		sweepAfter(pastTheThreshold());
+
+		assertThat(message(id).getStatus()).isEqualTo(MessageStatus.RECEIVED);
+		assertThat(message(id).getHandlingAttempts()).isEqualTo(1);
+		assertThat(this.reservations.findAll()).isEmpty();
+		assertThat(this.model.agentCalls()).isZero();
+		assertThat(this.messages.startAttempt(id, message(id).getVersion())).isFalse();
+	}
+
+	@Test
 	void aSweepLeavesAMessageTakenAfterItWasRead() {
 		Long id = interrupted("me guardas 2");
 		InboundMessage seenBySweep = message(id);

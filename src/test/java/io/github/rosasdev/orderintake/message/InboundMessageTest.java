@@ -154,6 +154,13 @@ class InboundMessageTest {
 	}
 
 	@Test
+	void doesNotFailAMessageTheOwnerResolved() {
+		this.message.resolve(NOW);
+
+		assertThatExceptionOfType(DomainRuleViolationException.class).isThrownBy(this.message::handlingFailed);
+	}
+
+	@Test
 	void doesNotGiveUpWhileAttemptsAreLeft() {
 		assertThat(this.message.hasAttemptsLeft()).isTrue();
 

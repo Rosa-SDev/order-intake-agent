@@ -205,6 +205,9 @@ public class InboundMessage {
 
 	/** Every attempt of this round stopped halfway, so a person takes it from here. */
 	public void handlingFailed() {
+		if (this.resolvedAt != null) {
+			throw new DomainRuleViolationException("the message was already resolved");
+		}
 		if (hasAttemptsLeft()) {
 			throw new DomainRuleViolationException("a message with attempts left has not failed yet");
 		}
