@@ -72,7 +72,7 @@ step '5. Only the owner can confirm it, from the approval page'
 headers=$(curl --silent --show-error --fail --max-time 20 --dump-header - --output /dev/null "$BASE/") \
 	|| fail "GET $BASE/"
 policy=no
-printf '%s' "$headers" | grep -qi "^content-security-policy: default-src 'self'; frame-ancestors 'none'" && policy=yes
+printf '%s' "$headers" | grep -qi "^content-security-policy: default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" && policy=yes
 expect 'the page refuses inline script and framing' yes "$policy"
 expect 'confirm without the key' 401 "$(status "$BASE/api/reservations/$draft/confirm")"
 expect 'confirm from another web page, even with the key' 403 \

@@ -128,6 +128,9 @@ GEMINI_API_KEY=... ./mvnw test -Dtest=ExtractionEvaluationTest -Deval=true
 - **No channel is connected.** Messages arrive through the API, and replies are suggested, not sent.
 - **No refunds.** A paid reservation that is released has its money corrected by hand.
 - **No pagination.** Enough for 18 to 25 cookies a week.
+- **No automated browser test.** The tests check that the API hands over customer text exactly as
+  written and that the page has no way to read it as HTML; that the two together render it as text
+  was checked once by hand in Chrome. Playwright was left out for now, to avoid the dependency.
 
 ## Documentation
 

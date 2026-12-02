@@ -16,7 +16,7 @@ request that carries an `Origin`, and a browser sends one with every `POST`, inc
 this same application. ADR-0007 says so: a web front end needs that decision revisited.
 
 The page would also show text written by customers. A message is untrusted input, like the message
-that ordered the model to confirm everything in phase 3. On a page that can approve orders, a message
+that ordered the model to confirm everything in phase 4. On a page that can approve orders, a message
 that runs as script could confirm them.
 
 ## Options considered
@@ -36,7 +36,7 @@ Option 3.
 - One static page under `src/main/resources/static/`, outside `/api`, with no data in it. It lists
   the drafts waiting for approval next to the original message, and the inbox. It can confirm or
   reject a draft and resolve a message. Everything else stays in the API.
-- The owner types the key once. It is kept in `sessionStorage` and sent as `X-API-Key`; it is never
+- The owner types the key once per tab. It is kept in `sessionStorage` and sent as `X-API-Key`; it is never
   put in a URL or a cookie.
 - `/api` accepts an `Origin` only when it equals the request's own scheme and `Host`, and the `Host`
   is still checked to be local. Without `Origin`, nothing changes. `/mcp` keeps its own validator,
@@ -44,8 +44,11 @@ Option 3.
 - Text from customers reaches the page only through `textContent`. No `innerHTML`, no templates that
   build HTML from strings.
 - The page and its script are served with `Content-Security-Policy: default-src 'self';
-  frame-ancestors 'none'` and no inline script, so an injected tag cannot run and the page cannot be
-  framed to trick a click on "approve".
+  frame-ancestors 'none'; base-uri 'none'; form-action 'none'` and no inline script, so an injected
+  tag cannot run and the page cannot be framed to trick a click on "approve". `base-uri` and
+  `form-action` do not fall back to `default-src`: without them an injected `<base>` could redirect
+  the page's relative URLs and an injected `<form>` could send data elsewhere. `form-action` is
+  `'none'` because the page sends no form natively; its one form is handled by script.
 
 ## Consequences
 
