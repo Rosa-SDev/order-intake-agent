@@ -10,7 +10,7 @@ Each phase ends with working, tested code and commits that can be explained line
 | 3. Agent with tools + human approval | Model calls tools; orders stay `DRAFT` until approved | **Done.** Tools validated with Bean Validation, clarification flow, approvals with the original message, audit trail; the agent handled 10 of 10 messages as expected with the real model ([report](agent-evaluation-report.md)) |
 | 4. MCP server | Expose read-only tools to MCP clients | **Done.** Four read-only tools, writes refused by the database; pending orders queried from a real MCP client |
 | 5. Delivery | Make it easy to run and evaluate | **Done.** One command starts everything, CI runs the tests and the demo on every push, README with diagram, results, limitations and demo GIF |
-| 6. Approval page | The owner approves from a page instead of `curl` ([ADR-0008](adr/0008-same-origin-approval-page.md)) | A page served by the application lists drafts next to the original message and the inbox, and confirms, rejects and resolves; `/api` accepts only its own origin and `/mcp` still refuses every origin; a message with `<script>` and `<img onerror>` is shown as text under a CSP with no inline script; the demo and README use the page |
+| 6. Approval page | The owner approves from a page instead of `curl` ([ADR-0008](adr/0008-same-origin-approval-page.md)) | **Done.** A page served by the application lists drafts next to the original message and the inbox, and confirms, rejects and resolves; `/api` accepts only its own origin and `/mcp` still refuses every origin; a message with `<script>` and `<img onerror>` is shown as text under a CSP with no inline script; the demo and README use the page |
 
 ## Planned ADRs
 
@@ -125,6 +125,26 @@ is not a web page ([ADR-0007](adr/0007-api-key-for-the-rest-api.md)).
 Not done, and known: the owner still has no identity, `/mcp` asks for no key, and nothing retries an
 interrupted message. The README lists the rest.
 
+## Phase 6 outcome
+
+The owner approves from a page served by the application, next to what the customer wrote
+([ADR-0008](adr/0008-same-origin-approval-page.md), which amends ADR-0007).
+
+- Automated: `/api` accepts its own origin and refuses every other, including another port or scheme
+  of `localhost` and a domain that resolves to this machine; `/mcp` still refuses every origin, its
+  own included. Every response carries the policy. A message with `<script>` and `<img onerror>`, and
+  an alias with an inline handler, leave the API exactly as written, and the test of the page fails if
+  its script gets a way to read text as HTML. The demo in CI confirms with the page's own origin and
+  checks the policy.
+- By hand, once, on 2026-12-02: headless Chrome against a running application, with those messages.
+  They rendered as text, no dialog opened after hovering every element, and Confirm went through.
+  The tests run no browser; this run is what joins the two halves they check.
+
+Carried into later phases:
+
+- The demo GIF still shows the approval by `curl`. Recording it again needs the model key.
+- The owner still has no identity, `/mcp` asks for no key, and nothing retries an interrupted message.
+
 ## Design decisions made outside the original plan
 
 Decisions taken during implementation that the plan, the domain model and the ADRs did not
@@ -236,3 +256,14 @@ The shape of the agent is [ADR-0005](adr/0005-agent-with-gated-tools.md). The
   key in Actions would spend the free quota on every push.
 - **The GIF is recorded inside a container and refuses to start with the model off.** Nothing to
   install, and a recording of the fallback path would misrepresent the project.
+
+### Phase 6
+
+- **The origin is compared as one string, not with the SDK's patterns.** Its `localhost:*` form would
+  let any port of `localhost` through.
+- **The policy goes on every response, with `nosniff`.** A response nobody meant as a page cannot
+  become one, and `'self'` does not let a JSON answer of the API run as a script.
+- **No browser test.** It would need a dependency. The page is checked in two halves, and once by hand
+  in Chrome.
+- **The flavor of a draft comes from `GET /api/batches`.** The page needed no change to the API.
+- **The page is in English, like the rest of the project.** The API and the demo already are.

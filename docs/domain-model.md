@@ -83,7 +83,12 @@ Any other transition is rejected with a domain error.
 | `POST` | `/api/messages/{id}/resolve` | The owner has dealt with it |
 
 Every endpoint needs the `X-API-Key` header and a caller on this machine; otherwise `401`, `403`
-or `421`. See [ADR-0007](adr/0007-api-key-for-the-rest-api.md).
+or `421`. See [ADR-0007](adr/0007-api-key-for-the-rest-api.md). The only web page allowed is the
+application's own: a request with an `Origin` passes only if it equals the request's own scheme and
+`Host` ([ADR-0008](adr/0008-same-origin-approval-page.md)).
+
+The approval page at `/` is static and uses only `GET /api/approvals`, `GET /api/messages?open=true`,
+`GET /api/batches`, `/confirm`, `/reject` and `/resolve`.
 
 ## MCP tools
 
