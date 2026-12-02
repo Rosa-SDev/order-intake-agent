@@ -144,13 +144,41 @@ class ApiAccessTest {
 				.andExpect(status().isUnauthorized());
 	}
 
-	/** What the hole was: a page sending a POST without a body. Refused even if it knew the key. */
+	/** The approval page of this application (ADR-0008). */
+	@Test
+	void answersAPageOfThisApplicationWithTheKey() throws Exception {
+		this.mvc.perform(authorized(local(get("/api/products"))).header("Origin", "http://localhost:8080"))
+				.andExpect(status().isOk());
+		this.mvc.perform(authorized(local(post("/api/reservations/999999/confirm"))).header("Origin", "http://localhost:8080"))
+				.andExpect(status().isNotFound());
+	}
+
+	@Test
+	void refusesAPageOfThisApplicationWithoutTheKey() throws Exception {
+		this.mvc.perform(local(post("/api/reservations/1/confirm")).header("Origin", "http://localhost:8080"))
+				.andExpect(status().isUnauthorized());
+	}
+
+	/**
+	 * What the hole was: a page sending a POST without a body. Any page but this application's own
+	 * is refused even if it knew the key, including another port or scheme of the same host.
+	 */
 	@ParameterizedTest
-	@ValueSource(strings = { "https://attacker.example", "http://localhost:3000", "http://localhost:8080", "null" })
-	void refusesAnyWebPage(String origin) throws Exception {
+	@ValueSource(strings = { "https://attacker.example", "http://localhost:3000", "https://localhost:8080",
+			"http://127.0.0.1:8080", "http://localhost", "http://localhost:8080.attacker.example",
+			"http://localhost:80800", "null" })
+	void refusesAnyOtherWebPage(String origin) throws Exception {
 		this.mvc.perform(authorized(local(post("/api/reservations/1/confirm"))).header("Origin", origin))
 				.andExpect(status().isForbidden())
 				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+	}
+
+	/** A page whose domain resolves to this machine has an origin equal to its Host, and is still refused. */
+	@Test
+	void refusesAPageOfAnotherHostThatResolvesHere() throws Exception {
+		this.mvc.perform(authorized(post("/api/reservations/1/confirm")).header("Host", "attacker.example:8080")
+				.header("Origin", "http://attacker.example:8080"))
+				.andExpect(status().is(421));
 	}
 
 	@Test

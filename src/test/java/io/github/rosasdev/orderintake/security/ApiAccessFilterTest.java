@@ -1,7 +1,5 @@
 package io.github.rosasdev.orderintake.security;
 
-import io.modelcontextprotocol.server.transport.ServerHttpHeaderValidator;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
@@ -17,20 +15,23 @@ import static org.assertj.core.api.Assertions.assertThatNoException;
 /** Without a usable key the application must not start, rather than leave the API open. */
 class ApiAccessFilterTest {
 
+	private static final SameOriginRequestSource LOCAL = new SameOriginRequestSource(
+			RequestSourceConfiguration.LOCAL_HOSTS);
+
 	@ParameterizedTest
 	@NullAndEmptySource
 	@ValueSource(strings = { "                                        ", "change-me",
 			"0123456789012345678901234567890" })
 	void refusesToStartWithoutAUsableKey(String key) {
 		assertThatExceptionOfType(IllegalStateException.class)
-				.isThrownBy(() -> new ApiAccessFilter(key, ServerHttpHeaderValidator.NOOP))
+				.isThrownBy(() -> new ApiAccessFilter(key, LOCAL))
 				.withMessage("ORDER_INTAKE_API_KEY must be set to a key of at least 32 characters");
 	}
 
 	@Test
 	void acceptsAKeyOfTheMinimumLength() {
 		assertThatNoException()
-				.isThrownBy(() -> new ApiAccessFilter("0".repeat(32), ServerHttpHeaderValidator.NOOP));
+				.isThrownBy(() -> new ApiAccessFilter("0".repeat(32), LOCAL));
 	}
 
 	/**

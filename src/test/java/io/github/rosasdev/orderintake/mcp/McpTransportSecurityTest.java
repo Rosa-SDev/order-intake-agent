@@ -50,8 +50,9 @@ class McpTransportSecurityTest {
 		this.mvc.perform(ping(host)).andExpect(status().is(421));
 	}
 
+	/** Even the approval page of this application: no page is an MCP client (ADR-0008). */
 	@ParameterizedTest
-	@ValueSource(strings = { "https://attacker.example", "http://localhost:3000", "null" })
+	@ValueSource(strings = { "https://attacker.example", "http://localhost:3000", "http://localhost:8080", "null" })
 	void refusesAnyWebPage(String origin) throws Exception {
 		this.mvc.perform(ping("localhost:8080").header("Origin", origin)).andExpect(status().isForbidden());
 	}

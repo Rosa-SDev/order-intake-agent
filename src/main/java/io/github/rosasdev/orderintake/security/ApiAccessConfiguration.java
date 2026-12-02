@@ -1,7 +1,5 @@
 package io.github.rosasdev.orderintake.security;
 
-import io.modelcontextprotocol.server.transport.ServerHttpHeaderValidator;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -12,9 +10,9 @@ class ApiAccessConfiguration {
 
 	@Bean
 	FilterRegistrationBean<ApiAccessFilter> apiAccessFilter(@Value("${order-intake.api-key}") String apiKey,
-			ServerHttpHeaderValidator requestSourceValidator) {
+			SameOriginRequestSource apiRequestSource) {
 		FilterRegistrationBean<ApiAccessFilter> registration = new FilterRegistrationBean<>(
-				new ApiAccessFilter(apiKey, requestSourceValidator));
+				new ApiAccessFilter(apiKey, apiRequestSource));
 		registration.addUrlPatterns("/api/*");
 		return registration;
 	}

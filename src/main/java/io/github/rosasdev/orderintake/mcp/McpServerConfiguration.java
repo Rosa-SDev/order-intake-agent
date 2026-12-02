@@ -26,11 +26,11 @@ class McpServerConfiguration {
 	@Bean
 	WebMvcStatelessServerTransport webMvcStatelessServerTransport(
 			@Qualifier("mcpServerJsonMapper") JsonMapper jsonMapper, McpServerStreamableHttpProperties properties,
-			DefaultServerTransportSecurityValidator requestSourceValidator) {
+			DefaultServerTransportSecurityValidator mcpRequestSourceValidator) {
 		return WebMvcStatelessServerTransport.builder()
 				.jsonMapper(new JacksonMcpJsonMapper(jsonMapper))
 				.messageEndpoint(properties.getMcpEndpoint())
-				.securityValidator(requestSourceValidator)
+				.securityValidator(mcpRequestSourceValidator)
 				.build();
 	}
 

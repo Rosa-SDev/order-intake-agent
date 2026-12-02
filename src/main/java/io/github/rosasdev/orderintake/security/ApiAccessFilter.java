@@ -3,11 +3,7 @@ package io.github.rosasdev.orderintake.security;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.util.Collections;
-import java.util.List;
 
-import io.modelcontextprotocol.server.transport.HeaderAccessor;
-import io.modelcontextprotocol.server.transport.ServerHttpHeaderValidator;
 import io.modelcontextprotocol.server.transport.ServerTransportSecurityException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -20,8 +16,8 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Lets a request reach the REST API only if it comes from this machine, not from a web page,
- * and carries the API key (ADR-0007).
+ * Lets a request reach the REST API only if it comes from this machine, from no web page other
+ * than one of this application, and carries the API key (ADR-0007, amended by ADR-0008).
  */
 class ApiAccessFilter extends OncePerRequestFilter {
 
@@ -31,9 +27,9 @@ class ApiAccessFilter extends OncePerRequestFilter {
 
 	private final byte[] apiKey;
 
-	private final ServerHttpHeaderValidator source;
+	private final SameOriginRequestSource source;
 
-	ApiAccessFilter(String apiKey, ServerHttpHeaderValidator source) {
+	ApiAccessFilter(String apiKey, SameOriginRequestSource source) {
 		if (!StringUtils.hasText(apiKey) || apiKey.length() < MIN_KEY_LENGTH) {
 			throw new IllegalStateException(
 					"ORDER_INTAKE_API_KEY must be set to a key of at least " + MIN_KEY_LENGTH + " characters");
@@ -46,7 +42,7 @@ class ApiAccessFilter extends OncePerRequestFilter {
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
 			throws ServletException, IOException {
 		try {
-			this.source.validate(new RequestHeaders(request));
+			this.source.check(request);
 		}
 		catch (ServerTransportSecurityException ex) {
 			refuse(response, ex.getStatusCode(), "Request not allowed from here", ex.getMessage());
@@ -75,20 +71,6 @@ class ApiAccessFilter extends OncePerRequestFilter {
 		response.setCharacterEncoding(StandardCharsets.UTF_8);
 		response.getWriter()
 				.write("{\"title\":\"%s\",\"status\":%d,\"detail\":\"%s\"}".formatted(title, status, detail));
-	}
-
-	private record RequestHeaders(HttpServletRequest request) implements HeaderAccessor {
-
-		@Override
-		public List<String> getHeader(String name) {
-			return Collections.list(this.request.getHeaders(name));
-		}
-
-		@Override
-		public List<String> getHeaderNames() {
-			return Collections.list(this.request.getHeaderNames());
-		}
-
 	}
 
 }
