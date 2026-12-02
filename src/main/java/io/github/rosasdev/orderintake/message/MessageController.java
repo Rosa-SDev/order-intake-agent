@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.List;
 
 import io.github.rosasdev.orderintake.intake.Intent;
+import io.github.rosasdev.orderintake.message.MessageHandler.Receipt;
 import io.github.rosasdev.orderintake.message.MessageService.PendingDraft;
 import io.github.rosasdev.orderintake.reservation.Fulfillment;
 import io.github.rosasdev.orderintake.reservation.PaymentMethod;
@@ -14,6 +15,7 @@ import io.github.rosasdev.orderintake.reservation.Reservation;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import org.springframework.http.ResponseEntity;
@@ -40,11 +42,18 @@ class MessageController {
 	/**
 	 * Stores the message and handles it. Answers 201 whatever comes of it, even with no
 	 * model: the message is stored, and its status says who has to act next.
+	 *
+	 * <p>A message with an {@code externalId} that was already received is not stored or
+	 * handled again: the answer is 200 with the stored message, as it is now.
 	 */
 	@PostMapping("/api/messages")
 	ResponseEntity<MessageResponse> receive(@Valid @RequestBody ReceiveMessageRequest request) {
-		InboundMessage message = this.handler.receive(request.customerId(), request.text());
-		return ResponseEntity.created(URI.create("/api/messages/" + message.getId())).body(MessageResponse.of(message));
+		Receipt receipt = this.handler.receive(request.customerId(), request.text(), request.externalId());
+		MessageResponse body = MessageResponse.of(receipt.message());
+		if (receipt.repeated()) {
+			return ResponseEntity.ok(body);
+		}
+		return ResponseEntity.created(URI.create("/api/messages/" + body.id())).body(body);
 	}
 
 	/** What the customer answered when asked. 409 if the message is not waiting for it. */
@@ -80,21 +89,25 @@ class MessageController {
 		return this.messages.findPendingDrafts().stream().map(ApprovalResponse::of).toList();
 	}
 
+	/** {@code externalId} is optional; a channel uses its own message identifier. */
 	record ReceiveMessageRequest(@NotNull Long customerId,
-			@NotBlank @Size(max = InboundMessage.MAX_LENGTH) String text) {
+			@NotBlank @Size(max = InboundMessage.MAX_LENGTH) String text,
+			@Pattern(regexp = ".*\\S.*", message = "must not be blank")
+			@Size(max = InboundMessage.MAX_EXTERNAL_ID_LENGTH) String externalId) {
 	}
 
 	record ClarifyRequest(@NotBlank @Size(max = InboundMessage.MAX_LENGTH) String text) {
 	}
 
-	record MessageResponse(Long id, Long customerId, String customerAlias, String text, String clarifications,
-			MessageStatus status, boolean open, Intent intent, boolean creditRequested, String suggestedReply,
-			ReviewReason reviewReason, Long reservationId, Instant receivedAt, Instant resolvedAt) {
+	record MessageResponse(Long id, Long customerId, String customerAlias, String externalId, String text,
+			String clarifications, MessageStatus status, boolean open, Intent intent, boolean creditRequested,
+			String suggestedReply, ReviewReason reviewReason, Long reservationId, Instant receivedAt,
+			Instant resolvedAt) {
 
 		static MessageResponse of(InboundMessage message) {
 			return new MessageResponse(message.getId(), message.getCustomer().getId(), message.getCustomer().getAlias(),
-					message.getText(), message.getClarifications(), message.getStatus(), message.isOpen(),
-					message.getIntent(), message.isCreditRequested(), message.getSuggestedReply(),
+					message.getExternalId(), message.getText(), message.getClarifications(), message.getStatus(),
+					message.isOpen(), message.getIntent(), message.isCreditRequested(), message.getSuggestedReply(),
 					message.getReviewReason(),
 					(message.getReservation() == null) ? null : message.getReservation().getId(),
 					message.getReceivedAt(), message.getResolvedAt());

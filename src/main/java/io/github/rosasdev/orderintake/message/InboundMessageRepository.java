@@ -15,6 +15,9 @@ public interface InboundMessageRepository extends Repository<InboundMessage, Lon
 	Optional<InboundMessage> findById(Long id);
 
 	@EntityGraph(attributePaths = { "customer", "reservation" })
+	Optional<InboundMessage> findByExternalId(String externalId);
+
+	@EntityGraph(attributePaths = { "customer", "reservation" })
 	List<InboundMessage> findAllByOrderById();
 
 	@EntityGraph(attributePaths = { "customer", "reservation" })

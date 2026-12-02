@@ -3,6 +3,7 @@ package io.github.rosasdev.orderintake.message;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -43,9 +44,24 @@ public class MessageService {
 	}
 
 	public InboundMessage receive(Long customerId, String text) {
+		return receive(customerId, text, null);
+	}
+
+	/**
+	 * Stores a new message. Two requests with the same {@code externalId} at once can both
+	 * get here; the database keeps one, and the other fails with a
+	 * {@link org.springframework.dao.DataIntegrityViolationException}.
+	 */
+	public InboundMessage receive(Long customerId, String text, String externalId) {
 		Customer customer = this.customers.findById(customerId)
 				.orElseThrow(() -> new ResourceNotFoundException("customer", customerId));
-		return this.messages.save(new InboundMessage(customer, text, this.clock.instant()));
+		return this.messages.save(new InboundMessage(customer, text, externalId, this.clock.instant()));
+	}
+
+	/** The message the sender identified this way, if it was received before. */
+	@Transactional(readOnly = true)
+	public Optional<InboundMessage> findByExternalId(String externalId) {
+		return (externalId == null) ? Optional.empty() : this.messages.findByExternalId(externalId.strip());
 	}
 
 	public void understoodAs(Long messageId, Intent intent, boolean creditRequested) {

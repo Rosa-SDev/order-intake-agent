@@ -1,5 +1,6 @@
 package io.github.rosasdev.orderintake.agent;
 
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import io.github.rosasdev.orderintake.intake.IntakeService;
@@ -23,6 +24,7 @@ import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 /**
@@ -71,8 +73,22 @@ public class OrderAgent implements MessageHandler {
 	}
 
 	@Override
-	public InboundMessage receive(Long customerId, String text) {
-		return handle(this.messages.receive(customerId, text));
+	public Receipt receive(Long customerId, String text, String externalId) {
+		Optional<InboundMessage> earlier = this.messages.findByExternalId(externalId);
+		if (earlier.isPresent()) {
+			return new Receipt(earlier.get(), true);
+		}
+		InboundMessage stored;
+		try {
+			stored = this.messages.receive(customerId, text, externalId);
+		}
+		catch (DataIntegrityViolationException ex) {
+			// The same message, sent again before the first one was stored.
+			return this.messages.findByExternalId(externalId)
+				.map(message -> new Receipt(message, true))
+				.orElseThrow(() -> ex);
+		}
+		return new Receipt(handle(stored), false);
 	}
 
 	@Override
