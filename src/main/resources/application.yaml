@@ -37,9 +37,9 @@ order-intake:
   api-key: ${ORDER_INTAKE_API_KEY:}
   # See docs/adr/0009. The application does not start unless model-timeout is the shorter.
   handling:
-    # The longest one call to the model may take, its retries included. A handling makes a
-    # few calls, so recover-after leaves room for several.
-    model-timeout: 30s
+    # The longest the model may take, in all, while one message is handled: every call, repeat
+    # and retry of that handling counts against it.
+    model-timeout: 60s
     # A message still RECEIVED this long after its last attempt started is handled again.
     recover-after: 5m
     # How often such messages are looked for, starting this long after the application starts.

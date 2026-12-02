@@ -54,6 +54,28 @@ class ModelCallLimitTest {
 	}
 
 	@Test
+	void givesOneHandlingOneBudgetForAllItsCalls() {
+		ChatModel slow = this.limit.limit(prompt -> {
+			try {
+				Thread.sleep(Duration.ofMillis(120));
+			}
+			catch (InterruptedException ex) {
+				Thread.currentThread().interrupt();
+			}
+			return answer("hola");
+		});
+		assertThat(slow.call(new Prompt("hola")).getResult().getOutput().getText()).isEqualTo("hola");
+		assertThat(slow.call(new Prompt("hola")).getResult().getOutput().getText()).isEqualTo("hola");
+
+		assertThatExceptionOfType(ModelTimeoutException.class).isThrownBy(() -> this.limit.withinOneHandling(() -> {
+			slow.call(new Prompt("hola"));
+			return slow.call(new Prompt("hola"));
+		}));
+
+		assertThat(this.limit.withinOneHandling(() -> slow.call(new Prompt("hola")))).isNotNull();
+	}
+
+	@Test
 	void passesOnAnAnswerInTime() {
 		ChatResponse response = this.limit.limit(prompt -> answer("hola")).call(new Prompt("hola"));
 

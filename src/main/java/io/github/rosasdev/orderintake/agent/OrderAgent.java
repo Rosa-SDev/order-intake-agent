@@ -125,6 +125,10 @@ public class OrderAgent implements MessageHandler {
 		if (!this.messages.startAttempt(id, version)) {
 			return this.messages.find(id);
 		}
+		return this.limit.withinOneHandling(() -> handleTaken(id));
+	}
+
+	private InboundMessage handleTaken(Long id) {
 		InboundMessage message = this.messages.find(id);
 		try {
 			Intake read = this.intake.read(message.fullText());

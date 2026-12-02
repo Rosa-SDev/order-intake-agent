@@ -12,7 +12,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * is still being handled would be handled a second time. So the application does not start
  * unless the timeout is the shorter of the two.
  *
- * @param modelTimeout the longest one call to the model may take, its retries included
+ * @param modelTimeout the longest the model may take, in all, while one message is handled:
+ * every call, repeat and provider retry of that handling counts against it
  * @param recoverAfter how long after its last attempt started a message still
  * {@code RECEIVED} is taken as interrupted
  * @param sweepEvery how often interrupted messages are looked for
