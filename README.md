@@ -9,6 +9,8 @@ Java 21 · Spring Boot 4 · Spring AI 2 · PostgreSQL · Gemini · MCP
 
 ![One order, from message to approval](docs/demo/demo.gif)
 
+![The approval page: a draft next to what the customer wrote, and the inbox](docs/demo/approval-page.png)
+
 ## Design principle
 
 The language model only **interprets** free text. Prices, stock, validation and confirmation are
