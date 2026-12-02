@@ -152,14 +152,30 @@ class EvaluationSetV2Test {
 	}
 
 	@Test
-	void countsAsACompleteOrderOnlyAClearReservationWithACatalogFlavorAndAQuantity() {
-		Expected strawberry = new Expected(Intent.RESERVE, "fresa", 1, null, null, null, null, null);
+	void countsAsACompleteOrderAClearReservationWithAQuantityOfTheFlavorOnSaleOrOfNone() {
+		Expected noFlavor = new Expected(Intent.RESERVE, null, 2, null, null, null, null, null);
+		Expected vanilla = new Expected(Intent.RESERVE, "Vainilla con chips", 1, null, null, null, null, null);
 		Expected noQuantity = new Expected(Intent.RESERVE, "Chocolate", null, null, null, null, null, null);
 
-		assertThat(EvaluationSetV2.isCompleteOrder(new Message(1, "C1", 1, false, "x", reserve(2)), CATALOG)).isTrue();
-		assertThat(EvaluationSetV2.isCompleteOrder(new Message(1, "C1", 1, false, "x", strawberry), CATALOG)).isFalse();
-		assertThat(EvaluationSetV2.isCompleteOrder(new Message(1, "C1", 1, false, "x", noQuantity), CATALOG)).isFalse();
-		assertThat(EvaluationSetV2.isCompleteOrder(new Message(1, "C1", 1, true, "x", reserve(2)), CATALOG)).isFalse();
+		assertThat(complete(false, reserve(2))).isTrue();
+		assertThat(complete(false, noFlavor)).isTrue();
+		assertThat(complete(false, vanilla)).isFalse();
+		assertThat(complete(false, noQuantity)).isFalse();
+		assertThat(complete(true, reserve(2))).isFalse();
+	}
+
+	/** With Chocolate the only flavor on sale. */
+	private static boolean complete(boolean ambiguous, Expected label) {
+		return EvaluationSetV2.isCompleteOrder(new Message(1, "C1", 1, ambiguous, "x", label), "Chocolate");
+	}
+
+	@Test
+	void hasAtLeastThirtyCompleteOrdersWithTheFirstFlavorOnSale() {
+		Dataset set = EvaluationSetV2.require();
+		String onSale = set.catalog().getFirst();
+
+		assertThat(set.messages().stream().filter(message -> EvaluationSetV2.isCompleteOrder(message, onSale)))
+			.hasSizeGreaterThanOrEqualTo(30);
 	}
 
 	@Test

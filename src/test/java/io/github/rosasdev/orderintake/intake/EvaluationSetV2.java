@@ -271,13 +271,14 @@ public final class EvaluationSetV2 {
 	}
 
 	/**
-	 * Whether a message is an order the agent can draft as labelled: an unambiguous reservation
-	 * with a flavor of the catalog and a quantity. These are the orders ADR-0010 counts.
+	 * Whether a message is an order the agent can draft as labelled, when one flavor is on sale: an
+	 * unambiguous reservation with a quantity, naming that flavor or none, since the only flavor on
+	 * sale is assumed when none is named. These are the orders ADR-0010 counts.
 	 */
-	public static boolean isCompleteOrder(Message message, List<String> catalog) {
+	public static boolean isCompleteOrder(Message message, String flavorOnSale) {
 		Expected expected = message.expected();
 		return !message.ambiguous() && expected.intent() == Intent.RESERVE && expected.quantity() != null
-				&& expected.product() != null && catalog.contains(expected.product());
+				&& (expected.product() == null || expected.product().equals(flavorOnSale));
 	}
 
 	/** Shared words over all words: 1 for the same words in any order, 0 for none in common. */

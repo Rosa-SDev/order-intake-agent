@@ -61,7 +61,7 @@ class ExtractionRunV2Test {
 		}
 
 		new ExtractionRun("v2", run, EvaluationSettings.profile(), this.model.getOptions().getModel(),
-				LocalDate.now(this.clock), ExtractionRun.sha256(MessageInterpreter.instructions(set.catalog())), hardware,
+				LocalDate.now(this.clock), RunFiles.promptSha256(set.catalog()), hardware,
 				answers)
 			.write(ExtractionRun.FOLDER, EvaluationSettings.overwrite());
 	}

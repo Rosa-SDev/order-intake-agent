@@ -3,7 +3,6 @@ package io.github.rosasdev.orderintake.intake;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.time.ZoneId;
 
 import io.github.rosasdev.orderintake.shared.ClockConfiguration;
 
@@ -25,7 +24,7 @@ class WriteExtractionReportV2Test {
 	@Test
 	void writesTheReport() throws Exception {
 		String report = ExtractionReportV2.report(EvaluationSetV2.require(), ExtractionRun.readAll(ExtractionRun.FOLDER),
-				EvaluationSetV2.blindLabels(), LocalDate.now(ZoneId.of(ClockConfiguration.BUSINESS_ZONE.getId())));
+				EvaluationSetV2.blindLabels(), LocalDate.now(ClockConfiguration.BUSINESS_ZONE));
 		Files.writeString(Path.of("docs", "evaluation-report-v2.md"), report);
 	}
 
