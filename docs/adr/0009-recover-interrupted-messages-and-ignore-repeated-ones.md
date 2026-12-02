@@ -42,8 +42,12 @@ Two facts of the current code bound the risk:
 
 Options 3 and 5.
 
-- **Recovery.** A scheduled task looks for messages that have been `RECEIVED` for longer than a
-  threshold and handles them again, oldest first. The threshold is longer than the longest a
+- **Recovery.** A scheduled task looks for messages that are still `RECEIVED` and whose last
+  handling attempt started longer ago than a threshold, and handles them again, oldest first. The
+  threshold counts from the start of the last attempt, not from when the message arrived: a message
+  that was clarified, or that another sweep took, arrived long ago but may be in hand right now.
+  Each message records when its last attempt started; messages stored before this decision count
+  from when they arrived, so the first sweep recovers them. The threshold is longer than the longest a
   handling can take, so the model call gets a timeout shorter than it. Both are configuration,
   and the application does not start if the timeout is not the shorter of the two.
 - **Claiming.** A message is taken with a conditional update on its `version`, so a message that
@@ -51,7 +55,8 @@ Options 3 and 5.
   twice.
 - **A limit.** Each message counts its handling attempts. After three, it goes to the owner as
   `NEEDS_OWNER` with a new reason, `HANDLING_FAILED`, so a message that breaks the handler every
-  time cannot loop.
+  time cannot loop. A clarification from the customer starts a new round and resets the count, so
+  attempts made before the customer answered do not count against the answer.
 - **Nothing else is retried automatically.** A message left to the owner, `MODEL_UNAVAILABLE`
   included, belongs to her: changing it behind her back would move a message she may already be
   reading. Retrying it is her choice, from the page, through `POST /api/messages/{id}/retry`, and

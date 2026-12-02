@@ -12,7 +12,7 @@
 | `Customer` | `id`, `alias`, `contact` | Synthetic data only. |
 | `Reservation` | `id`, `batch`, `customer`, `quantity`, `unitPriceAtReservation`, `status`, `fulfillment`, `location`, `timeWindow`, `paymentMethod`, `paymentStatus`, `createdAt` | Core aggregate. Price is frozen when the reservation is created. |
 | `ReservationEvent` | `id`, `reservation`, `type`, `actor`, `status`, `paymentStatus`, `occurredAt` | Audit trail: one row per operation, with the state after it. Only inserted. Table `reservation_event`. |
-| `InboundMessage` | `id`, `customer`, `text`, `clarifications`, `status`, `intent`, `creditRequested`, `suggestedReply`, `reviewReason`, `reservation`, `receivedAt`, `resolvedAt` | A customer message as it was written, and what became of it. Linked to at most one reservation. Table `inbound_message`. |
+| `InboundMessage` | `id`, `customer`, `text`, `externalId`, `clarifications`, `status`, `intent`, `creditRequested`, `suggestedReply`, `reviewReason`, `reservation`, `receivedAt`, `resolvedAt`, `handlingAttempts`, `lastAttemptAt` | A customer message as it was written, and what became of it. Linked to at most one reservation. `externalId` is the sender's own identifier, optional and unique. Table `inbound_message`. |
 
 ### Enumerations
 
@@ -26,7 +26,7 @@
   unpaid draft; the database enforces it.
 - `MessageStatus`: `RECEIVED`, `DRAFTED`, `AWAITING_CUSTOMER`, `ANSWERED`, `NEEDS_OWNER`
 - `ReviewReason`: `NOT_AN_ORDER`, `NOT_UNDERSTOOD`, `MODEL_UNAVAILABLE`, `AGENT_DID_NOT_ACT`,
-  `AGENT_HANDED_OVER`, `READINGS_DISAGREE`, `NOT_AVAILABLE`, `STILL_INCOMPLETE`
+  `AGENT_HANDED_OVER`, `READINGS_DISAGREE`, `NOT_AVAILABLE`, `STILL_INCOMPLETE`, `HANDLING_FAILED`
 - `Intent`: `AVAILABILITY`, `PRICE`, `PRODUCT_QUESTION`, `RESERVE`, `CHANGE`, `CANCEL`, `PICKUP`,
   `PAYMENT_NOTICE`, `LOGISTICS`, `OTHER`
 
@@ -59,6 +59,13 @@ Any other transition is rejected with a domain error.
    `DELIVERED` reservations with `paymentStatus = CREDIT`.
 6. **Write-off:** the owner records unsold units of an expired batch; they no longer count
    as available and are reported as losses.
+7. **No message is forgotten:** a message still `RECEIVED` when its last attempt started longer
+   ago than a threshold is handled again. An attempt is taken with a conditional update on
+   `version`, so two threads never handle the same message at once. A round has at most three
+   attempts; then the message goes to the owner with `HANDLING_FAILED`. A clarification starts a
+   new round. See [ADR-0009](adr/0009-recover-interrupted-messages-and-ignore-repeated-ones.md).
+8. **A repeated message counts once:** a message whose `externalId` is already stored is neither
+   stored nor handled again.
 
 ## REST API (draft)
 

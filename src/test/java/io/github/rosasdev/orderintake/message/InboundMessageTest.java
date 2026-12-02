@@ -99,7 +99,7 @@ class InboundMessageTest {
 		this.message.askCustomer("¿Cuántas?");
 		assertThat(this.message.getStatus()).isEqualTo(MessageStatus.AWAITING_CUSTOMER);
 
-		this.message.clarify("dos");
+		this.message.clarify("dos", NOW);
 
 		assertThat(this.message.getStatus()).isEqualTo(MessageStatus.RECEIVED);
 		assertThat(this.message.getSuggestedReply()).isNull();
@@ -108,10 +108,43 @@ class InboundMessageTest {
 	}
 
 	@Test
+	void startsARoundWhenItArrivesAndAnotherWhenTheCustomerAnswers() {
+		assertThat(this.message.getHandlingAttempts()).isZero();
+		assertThat(this.message.getLastAttemptAt()).isEqualTo(NOW);
+		this.message.askCustomer("¿Cuántas?");
+
+		Instant later = NOW.plusSeconds(3600);
+		this.message.clarify("dos", later);
+
+		assertThat(this.message.getHandlingAttempts()).isZero();
+		assertThat(this.message.getLastAttemptAt()).isEqualTo(later);
+	}
+
+	@Test
+	void keepsTheSendersIdentifierWithoutSurroundingSpaces() {
+		assertThat(this.message.getExternalId()).isNull();
+		assertThat(new InboundMessage(this.customer, "dos", " demo:1 ", NOW).getExternalId()).isEqualTo("demo:1");
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "", "  " })
+	void refusesABlankIdentifier(String externalId) {
+		assertThatIllegalArgumentException()
+				.isThrownBy(() -> new InboundMessage(this.customer, "dos", externalId, NOW));
+	}
+
+	@Test
+	void refusesAnIdentifierTooLongToStore() {
+		String externalId = "x".repeat(InboundMessage.MAX_EXTERNAL_ID_LENGTH + 1);
+		assertThatIllegalArgumentException()
+				.isThrownBy(() -> new InboundMessage(this.customer, "dos", externalId, NOW));
+	}
+
+	@Test
 	void goesToTheOwnerInsteadOfAskingForever() {
 		for (int round = 0; round < InboundMessage.MAX_CLARIFICATION_ROUNDS; round++) {
 			this.message.askCustomer("¿Cuántas?");
-			this.message.clarify("unas");
+			this.message.clarify("unas", NOW);
 		}
 
 		this.message.askCustomer("¿Cuántas?");
@@ -122,7 +155,8 @@ class InboundMessageTest {
 
 	@Test
 	void refusesAnAnswerNobodyAskedFor() {
-		assertThatExceptionOfType(DomainRuleViolationException.class).isThrownBy(() -> this.message.clarify("dos"));
+		assertThatExceptionOfType(DomainRuleViolationException.class)
+				.isThrownBy(() -> this.message.clarify("dos", NOW));
 	}
 
 	@Test
@@ -130,7 +164,8 @@ class InboundMessageTest {
 		this.message.askCustomer("¿Cuántas?");
 		this.message.resolve(NOW);
 
-		assertThatExceptionOfType(DomainRuleViolationException.class).isThrownBy(() -> this.message.clarify("dos"));
+		assertThatExceptionOfType(DomainRuleViolationException.class)
+				.isThrownBy(() -> this.message.clarify("dos", NOW));
 	}
 
 	@Test
@@ -138,7 +173,7 @@ class InboundMessageTest {
 		this.message.askCustomer("¿Cuántas?");
 
 		assertThatIllegalArgumentException()
-				.isThrownBy(() -> this.message.clarify("x".repeat(InboundMessage.MAX_LENGTH)));
+				.isThrownBy(() -> this.message.clarify("x".repeat(InboundMessage.MAX_LENGTH), NOW));
 
 		assertThat(this.message.getStatus()).isEqualTo(MessageStatus.AWAITING_CUSTOMER);
 	}

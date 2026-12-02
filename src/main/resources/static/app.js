@@ -21,6 +21,7 @@ const REVIEW_REASONS = {
 	READINGS_DISAGREE: 'Two readings of the order differ',
 	NOT_AVAILABLE: 'Not enough stock',
 	STILL_INCOMPLETE: 'Still incomplete after two questions',
+	HANDLING_FAILED: 'Handling failed three times',
 };
 
 const STATUSES = {

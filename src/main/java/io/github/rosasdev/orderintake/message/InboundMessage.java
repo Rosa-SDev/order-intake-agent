@@ -39,6 +39,12 @@ public class InboundMessage {
 	/** How many times a customer is asked before a person takes over. */
 	static final int MAX_CLARIFICATION_ROUNDS = 2;
 
+	/** The longest identifier a sender can give a message. */
+	public static final int MAX_EXTERNAL_ID_LENGTH = 128;
+
+	/** How many times a round is tried before the message goes to the owner (ADR-0009). */
+	public static final int MAX_HANDLING_ATTEMPTS = 3;
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
@@ -49,6 +55,10 @@ public class InboundMessage {
 
 	@Column(nullable = false, updatable = false, length = MAX_LENGTH)
 	private String text;
+
+	/** The sender's own identifier, so that a message delivered twice is stored once. */
+	@Column(name = "external_id", unique = true, updatable = false, length = MAX_EXTERNAL_ID_LENGTH)
+	private String externalId;
 
 	@Column(length = MAX_LENGTH)
 	private String clarifications;
@@ -84,6 +94,14 @@ public class InboundMessage {
 	@Column(name = "resolved_at")
 	private Instant resolvedAt;
 
+	/** Attempts at handling the current round; a clarification starts a new round. */
+	@Column(name = "handling_attempts", nullable = false)
+	private int handlingAttempts;
+
+	/** When the last attempt started, or the round if none has yet. */
+	@Column(name = "last_attempt_at", nullable = false)
+	private Instant lastAttemptAt;
+
 	/** Two answers to the same question must not both be handled. */
 	@Version
 	private long version;
@@ -93,6 +111,11 @@ public class InboundMessage {
 	}
 
 	public InboundMessage(Customer customer, String text, Instant receivedAt) {
+		this(customer, text, null, receivedAt);
+	}
+
+	/** @param externalId the sender's identifier for the message, or null if it gives none */
+	public InboundMessage(Customer customer, String text, String externalId, Instant receivedAt) {
 		if (customer == null) {
 			throw new IllegalArgumentException("message must belong to a customer");
 		}
@@ -102,8 +125,10 @@ public class InboundMessage {
 		this.customer = customer;
 		this.text = requireText(text);
 		requireLength(this.text);
+		this.externalId = requireExternalId(externalId);
 		this.status = MessageStatus.RECEIVED;
 		this.receivedAt = receivedAt;
+		this.lastAttemptAt = receivedAt;
 	}
 
 	/** Records how the message was read, without deciding what to do about it. */
@@ -140,8 +165,11 @@ public class InboundMessage {
 		this.status = MessageStatus.AWAITING_CUSTOMER;
 	}
 
-	/** The customer answered; the message goes back to be handled with the answer in it. */
-	public void clarify(String answer) {
+	/**
+	 * The customer answered; the message goes back to be handled with the answer in it. That
+	 * starts a new round, so the attempts of the earlier ones do not count against it.
+	 */
+	public void clarify(String answer, Instant when) {
 		if (this.resolvedAt != null) {
 			throw new DomainRuleViolationException("the message was already resolved");
 		}
@@ -152,6 +180,8 @@ public class InboundMessage {
 		this.clarifications = all;
 		this.suggestedReply = null;
 		this.status = MessageStatus.RECEIVED;
+		this.handlingAttempts = 0;
+		this.lastAttemptAt = when;
 	}
 
 	public void leaveToOwner(ReviewReason reason) {
@@ -209,6 +239,18 @@ public class InboundMessage {
 		return text.strip();
 	}
 
+	private static String requireExternalId(String externalId) {
+		if (externalId == null) {
+			return null;
+		}
+		String stripped = requireText(externalId);
+		if (stripped.length() > MAX_EXTERNAL_ID_LENGTH) {
+			throw new IllegalArgumentException(
+					"externalId must be at most " + MAX_EXTERNAL_ID_LENGTH + " characters, but was " + stripped.length());
+		}
+		return stripped;
+	}
+
 	private static void requireLength(String text) {
 		if (text.length() > MAX_LENGTH) {
 			throw new IllegalArgumentException(
@@ -226,6 +268,10 @@ public class InboundMessage {
 
 	public String getText() {
 		return this.text;
+	}
+
+	public String getExternalId() {
+		return this.externalId;
 	}
 
 	public String getClarifications() {
@@ -262,6 +308,18 @@ public class InboundMessage {
 
 	public Instant getResolvedAt() {
 		return this.resolvedAt;
+	}
+
+	public int getHandlingAttempts() {
+		return this.handlingAttempts;
+	}
+
+	public Instant getLastAttemptAt() {
+		return this.lastAttemptAt;
+	}
+
+	public long getVersion() {
+		return this.version;
 	}
 
 }

@@ -25,6 +25,9 @@ public enum ReviewReason {
 	NOT_AVAILABLE,
 
 	/** The order is still incomplete after asking the customer. */
-	STILL_INCOMPLETE
+	STILL_INCOMPLETE,
+
+	/** Handling it stopped halfway every time it was tried, so it is not tried again. */
+	HANDLING_FAILED
 
 }

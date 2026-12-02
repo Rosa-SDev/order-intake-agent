@@ -76,7 +76,7 @@ public class MessageService {
 	}
 
 	public void clarify(Long messageId, String answer) {
-		require(messageId).clarify(answer);
+		require(messageId).clarify(answer, this.clock.instant());
 	}
 
 	public void leaveToOwner(Long messageId, ReviewReason reason) {
