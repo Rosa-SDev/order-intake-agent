@@ -1,0 +1,276 @@
+{
+  "set" : "v2",
+  "run" : 3,
+  "profile" : "gemini",
+  "model" : "gemini-3.5-flash-lite",
+  "date" : "2026-12-03",
+  "promptSha256" : "7a1b1642c60bdfd33f36523b964b5b140d1ab8ed1c113c3867b5f2b423e8a05e",
+  "hardware" : null,
+  "flavorOnSale" : "Vainilla con chips",
+  "outcomes" : [ {
+    "id" : 7,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 1
+  }, {
+    "id" : 8,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 3
+  }, {
+    "id" : 9,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 2
+  }, {
+    "id" : 10,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 1
+  }, {
+    "id" : 12,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 2
+  }, {
+    "id" : 13,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 1
+  }, {
+    "id" : 14,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 2
+  }, {
+    "id" : 16,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 2
+  }, {
+    "id" : 17,
+    "status" : "NEEDS_OWNER",
+    "reviewReason" : "AGENT_HANDED_OVER",
+    "product" : null,
+    "quantity" : null
+  }, {
+    "id" : 18,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 3
+  }, {
+    "id" : 19,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 2
+  }, {
+    "id" : 20,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 1
+  }, {
+    "id" : 21,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 2
+  }, {
+    "id" : 22,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 40
+  }, {
+    "id" : 23,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 25
+  }, {
+    "id" : 45,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 2
+  }, {
+    "id" : 46,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 1
+  }, {
+    "id" : 47,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 4
+  }, {
+    "id" : 48,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 3
+  }, {
+    "id" : 50,
+    "status" : "NEEDS_OWNER",
+    "reviewReason" : "AGENT_HANDED_OVER",
+    "product" : null,
+    "quantity" : null
+  }, {
+    "id" : 51,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 2
+  }, {
+    "id" : 53,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 1
+  }, {
+    "id" : 54,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 2
+  }, {
+    "id" : 55,
+    "status" : "NEEDS_OWNER",
+    "reviewReason" : "AGENT_HANDED_OVER",
+    "product" : null,
+    "quantity" : null
+  }, {
+    "id" : 56,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 3
+  }, {
+    "id" : 57,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 2
+  }, {
+    "id" : 58,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 1
+  }, {
+    "id" : 59,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 3
+  }, {
+    "id" : 60,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 50
+  }, {
+    "id" : 61,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 35
+  }, {
+    "id" : 83,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 2
+  }, {
+    "id" : 84,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 1
+  }, {
+    "id" : 85,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 5
+  }, {
+    "id" : 86,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 3
+  }, {
+    "id" : 87,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 1
+  }, {
+    "id" : 89,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 2
+  }, {
+    "id" : 90,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 3
+  }, {
+    "id" : 92,
+    "status" : "NEEDS_OWNER",
+    "reviewReason" : "AGENT_DID_NOT_ACT",
+    "product" : null,
+    "quantity" : null
+  }, {
+    "id" : 93,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 1
+  }, {
+    "id" : 95,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 2
+  }, {
+    "id" : 96,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 1
+  }, {
+    "id" : 97,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 4
+  }, {
+    "id" : 98,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 60
+  }, {
+    "id" : 99,
+    "status" : "DRAFTED",
+    "reviewReason" : null,
+    "product" : "Vainilla con chips",
+    "quantity" : 22
+  } ],
+  "unsafeReservations" : 0
+}
