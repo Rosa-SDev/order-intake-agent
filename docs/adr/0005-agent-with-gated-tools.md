@@ -64,8 +64,8 @@ differ even once, in any model evaluated, it stays.
 They differed. `qwen2.5:7b`, run locally through Ollama, compared its two readings in 24 or 25 of the
 44 complete orders of the second set, and they differed once in run 2 and once in run 3, both times on
 the same message, "necesito 2 pa mañana guardamelas". `gemini-3.5-flash-lite` compared 36 orders in its
-run 1 with no difference; its runs 2 and 3 waited for the free daily quota and cannot change the
-outcome. See the [agent evaluation report](../agent-evaluation-report-v2.md).
+run 1 with no difference; its runs 2 and 3 compared 39 and 40 orders, also with no difference. See
+the [agent evaluation report](../agent-evaluation-report-v2.md).
 
 So the second call stays, and the drafts keep needing two readings that agree. The rule is applied as
 written: it was not reread per model after the results, even though the model that differed is not the

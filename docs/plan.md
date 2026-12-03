@@ -196,8 +196,6 @@ Numbers on wording nobody tuned for, with their noise, on two models
 
 Carried into later phases:
 
-- Gemini's agent runs 2 and 3 are pending: the free daily quota ran out during run 2. They cannot
-  change the decision and will be added when the quota resets.
 - Messages written by people, which ADR-0010 leaves for later, would be a separate set.
 
 ## Design decisions made outside the original plan
