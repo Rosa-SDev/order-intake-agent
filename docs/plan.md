@@ -12,7 +12,7 @@ Each phase ends with working, tested code and commits that can be explained line
 | 5. Delivery | Make it easy to run and evaluate | **Done.** One command starts everything, CI runs the tests and the demo on every push, README with diagram, results, limitations and demo GIF |
 | 6. Approval page | The owner approves from a page instead of `curl` ([ADR-0008](adr/0008-same-origin-approval-page.md)) | **Done.** A page served by the application lists drafts next to the original message and the inbox, and confirms, rejects and resolves; `/api` accepts only its own origin and `/mcp` still refuses every origin; a message with `<script>` and `<img onerror>` is shown as text under a CSP with no inline script; the demo and README use the page |
 | 7. Robustness | No message is forgotten and none is handled twice ([ADR-0009](adr/0009-recover-interrupted-messages-and-ignore-repeated-ones.md)) | **Done.** An interrupted message is handled again five minutes after its last attempt started, at most three times, then left to the owner as `HANDLING_FAILED`; a message sent twice with the same `externalId` holds stock once; the owner retries a `MODEL_UNAVAILABLE` message from the page; tests cover a stop mid-handling, a sweep racing the request thread, and a repeated message |
-| 8. Evaluation v2 | Numbers that someone else could believe ([ADR-0010](adr/0010-evaluate-with-more-messages-repeated-runs-and-a-second-model.md)) | 114 new synthetic messages in three styles, labelled before any run, with a fifth labelled blind by a person and the agreement reported; each model run three times to report variation; the same set with Gemini and a local model through Ollama; the open question of ADR-0005 decided with these runs |
+| 8. Evaluation v2 | Numbers that someone else could believe ([ADR-0010](adr/0010-evaluate-with-more-messages-repeated-runs-and-a-second-model.md)) | **Done.** 114 new synthetic messages in three styles, labelled before any run, a fifth labelled blind (18 of 23 intents agree, kappa 0.70); Gemini 98.0% and `qwen2.5:7b` through Ollama 81.6% over three runs each, the gap larger than the noise; the second call of ADR-0005 stays, by the rule fixed in advance |
 | 9. WhatsApp channel | Messages arrive from a real channel, and nothing else is exposed | Meta's test number delivers to a webhook that checks `X-Hub-Signature-256` and uses the message identifier as `externalId`; only the webhook path is reachable from outside this machine; a reply reaches the customer only after the owner approves it; Meta's policy on AI in the Business Platform recorded in the ADR |
 
 ## Planned ADRs
@@ -173,6 +173,33 @@ Carried into later phases:
 - The demo and its GIF do not show "Try again"; it needs the model off and then on.
 - With several instances, their sweeps would repeat reads; the conditional update keeps them correct.
 
+## Phase 8 outcome
+
+Numbers on wording nobody tuned for, with their noise, on two models
+([ADR-0010](adr/0010-evaluate-with-more-messages-repeated-runs-and-a-second-model.md)).
+
+- Extraction, intent and quantity both right over the 98 messages that are not ambiguous:
+  `gemini-3.5-flash-lite` 98.0% on average (96.9% to 99.0% over three runs, 95% Wilson interval 92.9%
+  to 99.4%), meeting the gate in every run; `qwen2.5:7b` through Ollama on a laptop RTX 3050 6 GB
+  81.6% in all three runs (72.8% to 88.1%), not meeting it. The gap, 16 messages, is far larger than
+  the spread between runs of either model, 2 messages. The local model loses most on abbreviated
+  writing and emojis. See the [report](evaluation-report-v2.md).
+- The project's author labelled a fifth of the set blind: 18 of 23 intents agree with the set, kappa
+  0.70; quantity agrees on 19 of 23.
+- Agent: the two readings of an order differed once in run 2 and once in run 3 of `qwen2.5:7b`, on the
+  same message; Gemini had none in 36 compared orders in run 1. By the rule fixed in advance, the second
+  call stays, and [ADR-0005](adr/0005-agent-with-gated-tools.md) is amended to say so. No run left a
+  reservation confirmed or on credit. See the [report](agent-evaluation-report-v2.md).
+- Every run is its own invocation and writes its raw answers to `docs/evaluation-v2/`; the reports are
+  written from those files with no model, and the scoring, the statistics and the rule have tests on
+  made-up runs.
+
+Carried into later phases:
+
+- Gemini's agent runs 2 and 3 are pending: the free daily quota ran out during run 2. They cannot
+  change the decision and will be added when the quota resets.
+- Messages written by people, which ADR-0010 leaves for later, would be a separate set.
+
 ## Design decisions made outside the original plan
 
 Decisions taken during implementation that the plan, the domain model and the ADRs did not
@@ -313,3 +340,22 @@ The shape of the agent is [ADR-0005](adr/0005-agent-with-gated-tools.md). The
   thread, and runs first a period after start, which recovers what a restart cut.
 - **The same `externalId` for a different message is a `409`.** Answering `200` would hide one
   customer's order and show another's.
+
+### Phase 8
+
+- **The set was written by a language model.** The first ADR-0010 waited for people; there was no time,
+  so ADR-0010 was replaced and the set was written by a model of another family than the evaluated ones.
+- **Ambiguous marks a label open to argument.** The labelled intent must be the situation's unless the
+  message is marked; ambiguous messages stay out of the main metric and are shown against both.
+- **Too similar to the first set is 80% of the words in common**, after removing case, accents and
+  punctuation, so a reworded copy is caught and a longer message that shares a phrase is not.
+- **The Wilson interval uses the mean of the runs over the 98 messages**, not three times as many
+  trials: the runs repeat the same messages and are not independent.
+- **One flavor on sale in the agent runs.** As in the business, the only flavor on sale is assumed when
+  an order names none. With every flavor on sale only 3 messages would be complete orders, and the rule
+  could never be met; with one there are 44.
+- **The rule of ADR-0010 is applied over all models**, as written, and not reread per model after the
+  results.
+- **The local model is `qwen2.5:7b` in 4 bits**, chosen to fit a 6 GB laptop GPU, with tool calling for
+  the agent. Loaded, it takes 5.2 GB, 82% on the GPU. Its profile gives one handling three minutes of
+  model time.
