@@ -113,6 +113,36 @@ prove. To repeat them, which takes a few minutes of the free quota:
 GEMINI_API_KEY=... ./mvnw test -Dtest=ExtractionEvaluationTest -Deval=true
 ```
 
+### Second set: more messages, three runs, a local model
+
+114 synthetic messages written by a language model of another family than the evaluated ones, in three
+styles, labelled before any run; 16 whose label is open to argument are reported apart
+([ADR-0010](docs/adr/0010-evaluate-with-more-messages-repeated-runs-and-a-second-model.md)). Each model
+ran three times, on 2026-12-02. Intent and quantity both right, over the other 98:
+
+| Model | Mean of 3 runs | Range | 95% Wilson interval | 90% target |
+|---|---|---|---|---|
+| `gemini-3.5-flash-lite` | **98.0%** | 96.9% – 99.0% | 92.9% – 99.4% | met in 3 of 3 runs |
+| `qwen2.5:7b` through Ollama, on a laptop RTX 3050 6 GB | **81.6%** | 81.6% – 81.6% | 72.8% – 88.1% | not met |
+
+| Style | Messages | `gemini-3.5-flash-lite` | `qwen2.5:7b` |
+|---|---|---|---|
+| C1, abbreviated | 33 | 97.0% | 78.8% |
+| C2, polite and full | 33 | 99.0% | 90.9% |
+| C3, emojis and stretched letters | 32 | 97.9% | 75.0% |
+
+The gap between the models, 16 messages, is far larger than the spread between runs of either, 2
+messages. A fifth of the set was labelled again blind: 18 of 23 intents agree, kappa 0.70. In the agent
+evaluation the two readings of an order differed twice with `qwen2.5:7b`, so the second call stays
+([ADR-0005](docs/adr/0005-agent-with-gated-tools.md)). The [extraction](docs/evaluation-report-v2.md)
+and [agent](docs/agent-evaluation-report-v2.md) reports list every answer that changed or was wrong.
+Each run is its own command, and the reports are written from the saved runs:
+
+```
+./mvnw test -Dtest=ExtractionRunV2Test -Deval=true -Deval.set=v2 -Deval.run=1 -Deval.profile=gemini
+./mvnw test -Dtest=WriteExtractionReportV2Test,WriteAgentReportV2Test -Deval.report=v2
+```
+
 ## Limitations
 
 - **The evaluation is small.** One message is almost three points, the same person wrote the messages
