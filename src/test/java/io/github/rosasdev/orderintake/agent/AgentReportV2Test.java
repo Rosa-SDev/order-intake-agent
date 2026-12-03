@@ -110,7 +110,7 @@ class AgentReportV2Test {
 			case 8 -> asked(id);
 			case 9 -> new Outcome(id, MessageStatus.DRAFTED, null, VANILLA, 3);
 			default -> drafted(id);
-		})), DAY);
+		})), Map.of(), DAY);
 
 		assertThat(report.lines().findFirst()).hasValue(
 				"> Messages written by a language model of another family than the evaluated ones, in three styles C1-C3; see ADR-0010");
@@ -122,8 +122,23 @@ class AgentReportV2Test {
 	}
 
 	@Test
+	void listsPendingRunsWithTheirReasonWithoutBlockingAVerdictToKeep() {
+		Map<String, List<AgentRun>> runs = new LinkedHashMap<>();
+		runs.put("gemini", List.of(run(1, AgentReportV2Test::drafted)));
+		runs.put("ollama", List.of(new AgentRun("v2", 2, "ollama", "qwen-x", DAY, "a".repeat(64), "laptop", VANILLA,
+				IntStream.rangeClosed(1, 30).mapToObj(id -> (id == 9) ? differed(id) : drafted(id)).toList(), 0)));
+
+		String report = AgentReportV2.report(SET, runs, Map.of("gemini", "free daily quota exhausted"), DAY);
+
+		assertThat(report).contains("**Keep the second call**")
+			.contains("- `gemini-x`: runs 2 and 3, free daily quota exhausted")
+			.contains("- `qwen-x`: runs 1 and 3, not run yet")
+			.contains("They cannot change the decision");
+	}
+
+	@Test
 	void saysSoWhenThereAreNoRuns() {
-		assertThat(AgentReportV2.report(SET, Map.of(), DAY)).contains("**Undecided**: there are no runs yet.")
+		assertThat(AgentReportV2.report(SET, Map.of(), Map.of(), DAY)).contains("**Undecided**: there are no runs yet.")
 			.contains("No runs yet.");
 	}
 
@@ -132,7 +147,7 @@ class AgentReportV2Test {
 		AgentRun other = new AgentRun("v2", 2, "gemini", "gemini-y", DAY, "a".repeat(64), null, VANILLA, List.of(), 0);
 
 		assertThatIllegalStateException()
-			.isThrownBy(() -> AgentReportV2.report(SET, gemini(run(1, AgentReportV2Test::drafted), other), DAY))
+			.isThrownBy(() -> AgentReportV2.report(SET, gemini(run(1, AgentReportV2Test::drafted), other), Map.of(), DAY))
 			.withMessageContaining("cannot be put together");
 	}
 
