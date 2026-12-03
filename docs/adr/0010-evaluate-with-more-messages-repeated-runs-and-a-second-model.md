@@ -53,7 +53,8 @@ Options 3 and 5, and option 2 when there is time.
 - **The question of ADR-0005, decided by a rule set now.** The agent evaluation runs over every
   complete order in the new set, three times. If the two readings never differ in at least 30 complete
   orders per run, the second call goes, in an amendment of ADR-0005. If they differ even once, it stays,
-  and the report shows the cases.
+  and the report shows the cases. The rule applies over every model evaluated, not to each model apart:
+  a difference in any of them keeps the second call.
 - **People later.** Messages written by people who have not seen the prompt, when there are some, are
   a separate set with its own report, never mixed into this one.
 - The reports are `docs/evaluation-report-v2.md` and `docs/agent-evaluation-report-v2.md`, and their

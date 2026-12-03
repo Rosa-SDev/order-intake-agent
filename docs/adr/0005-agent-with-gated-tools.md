@@ -1,6 +1,6 @@
 # ADR-0005: Give the agent few tools, chosen by how the message was read
 
-- Status: Accepted
+- Status: Accepted, amended 2026-12-02
 - Date: 2026-12-01
 
 ## Context
@@ -53,3 +53,20 @@ Option 3.
 - How we will know if this was wrong: if `READINGS_DISAGREE` and `AGENT_HANDED_OVER` almost
   never happen, the second call earns nothing and option 2 is better. If the owner resolves
   answered questions without changing anything, they could leave the inbox by themselves.
+
+## Amendment, 2026-12-02: the second call stays
+
+The question left open above, whether the second call earns anything, is closed by the rule
+[ADR-0010](0010-evaluate-with-more-messages-repeated-runs-and-a-second-model.md) fixed before any data:
+if the two readings never differ in at least 30 complete orders per run, the second call goes; if they
+differ even once, in any model evaluated, it stays.
+
+They differed. `qwen2.5:7b`, run locally through Ollama, compared its two readings in 24 or 25 of the
+44 complete orders of the second set, and they differed once in run 2 and once in run 3, both times on
+the same message, "necesito 2 pa mañana guardamelas". `gemini-3.5-flash-lite` compared 36 orders in its
+run 1 with no difference; its runs 2 and 3 waited for the free daily quota and cannot change the
+outcome. See the [agent evaluation report](../agent-evaluation-report-v2.md).
+
+So the second call stays, and the drafts keep needing two readings that agree. The rule is applied as
+written: it was not reread per model after the results, even though the model that differed is not the
+one the business uses.
