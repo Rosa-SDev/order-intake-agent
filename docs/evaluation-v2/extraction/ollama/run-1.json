@@ -1,0 +1,1378 @@
+{
+  "set" : "v2",
+  "run" : 1,
+  "profile" : "ollama",
+  "model" : "qwen2.5:7b",
+  "date" : "2026-12-02",
+  "promptSha256" : "7a1b1642c60bdfd33f36523b964b5b140d1ab8ed1c113c3867b5f2b423e8a05e",
+  "hardware" : "NVIDIA RTX 3050 Laptop 6 GB, AMD Ryzen 7 7445HS, 16 GB RAM",
+  "answers" : [ {
+    "id" : 1,
+    "interpretation" : {
+      "intent" : "AVAILABILITY",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 2,
+    "interpretation" : {
+      "intent" : "AVAILABILITY",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 3,
+    "interpretation" : {
+      "intent" : "PRICE",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 4,
+    "interpretation" : {
+      "intent" : "PRICE",
+      "product" : null,
+      "quantity" : 3,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 5,
+    "interpretation" : {
+      "intent" : "PRODUCT_QUESTION",
+      "product" : "Arequipe",
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 6,
+    "interpretation" : {
+      "intent" : "PRODUCT_QUESTION",
+      "product" : "Red Velvet",
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 7,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 8,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : "Vainilla con chips",
+      "quantity" : 3,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 9,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 2,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : "mañana",
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 10,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : "null",
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 11,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 2,
+      "fulfillment" : "PICKUP",
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 12,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 2,
+      "fulfillment" : null,
+      "location" : "sala de sistemas",
+      "timeWindow" : "a las 4",
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 13,
+    "interpretation" : {
+      "intent" : "PICKUP",
+      "product" : null,
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : "al coliseo",
+      "timeWindow" : "hasta las 6",
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 14,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : "Chocolate",
+      "quantity" : 2,
+      "fulfillment" : null,
+      "location" : "bloque 9",
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 15,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : "parqueadero",
+      "timeWindow" : "a las 12",
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 16,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 2,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : true
+    }
+  }, {
+    "id" : 17,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : "jueves",
+      "paymentMethod" : null,
+      "creditRequested" : true
+    }
+  }, {
+    "id" : 18,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 3,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : true
+    }
+  }, {
+    "id" : 19,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 2,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : "TRANSFER",
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 20,
+    "interpretation" : {
+      "intent" : "PAYMENT_NOTICE",
+      "product" : null,
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : "CASH",
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 21,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 2,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 22,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : "Vainilla con chips",
+      "quantity" : 40,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 23,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 25,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 24,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : "Red Velvet",
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 25,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : "Red Velvet",
+      "quantity" : 2,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 26,
+    "interpretation" : {
+      "intent" : "OTHER",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 27,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : "viernes",
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 28,
+    "interpretation" : {
+      "intent" : "CANCEL",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 29,
+    "interpretation" : {
+      "intent" : "CANCEL",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 30,
+    "interpretation" : {
+      "intent" : "PICKUP",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 31,
+    "interpretation" : {
+      "intent" : "LOGISTICS",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 32,
+    "interpretation" : {
+      "intent" : "PAYMENT_NOTICE",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 33,
+    "interpretation" : {
+      "intent" : "PAYMENT_NOTICE",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : "TRANSFER",
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 34,
+    "interpretation" : {
+      "intent" : "LOGISTICS",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : "la biblioteca",
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 35,
+    "interpretation" : {
+      "intent" : "LOGISTICS",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 36,
+    "interpretation" : {
+      "intent" : "OTHER",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 37,
+    "interpretation" : {
+      "intent" : "OTHER",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 38,
+    "interpretation" : {
+      "intent" : "OTHER",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 39,
+    "interpretation" : {
+      "intent" : "AVAILABILITY",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 40,
+    "interpretation" : {
+      "intent" : "AVAILABILITY",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : "mañana",
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 41,
+    "interpretation" : {
+      "intent" : "PRICE",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 42,
+    "interpretation" : {
+      "intent" : "PRICE",
+      "product" : null,
+      "quantity" : 5,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 43,
+    "interpretation" : {
+      "intent" : "PRODUCT_QUESTION",
+      "product" : "Vainilla con chips",
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 44,
+    "interpretation" : {
+      "intent" : "PRODUCT_QUESTION",
+      "product" : "Chocolate",
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 45,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 2,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 46,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : "Vainilla con chips",
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 47,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 4,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 48,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 3,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : "jueves",
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 49,
+    "interpretation" : {
+      "intent" : "PICKUP",
+      "product" : null,
+      "quantity" : 2,
+      "fulfillment" : null,
+      "location" : "después de clase",
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 50,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : "biblioteca",
+      "timeWindow" : "3 y media",
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 51,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 2,
+      "fulfillment" : null,
+      "location" : "bloque 15",
+      "timeWindow" : "hasta las 5",
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 52,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 3,
+      "fulfillment" : null,
+      "location" : "cafetería central",
+      "timeWindow" : "12:30",
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 53,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : "auditorio",
+      "timeWindow" : "antes de las 9",
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 54,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 2,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : "el viernes",
+      "paymentMethod" : "TRANSFER",
+      "creditRequested" : true
+    }
+  }, {
+    "id" : 55,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : "la próxima semana",
+      "paymentMethod" : null,
+      "creditRequested" : true
+    }
+  }, {
+    "id" : 56,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 3,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : "el lunes",
+      "paymentMethod" : null,
+      "creditRequested" : true
+    }
+  }, {
+    "id" : 57,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 2,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : "TRANSFER",
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 58,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : "CASH",
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 59,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 3,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : "TRANSFER",
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 60,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 50,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 61,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 35,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 62,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : "Vainilla con chips",
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 63,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : "Red Velvet",
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 64,
+    "interpretation" : {
+      "intent" : "CHANGE",
+      "product" : null,
+      "quantity" : 2,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 65,
+    "interpretation" : {
+      "intent" : "CHANGE",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : "mañana",
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 66,
+    "interpretation" : {
+      "intent" : "CANCEL",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 67,
+    "interpretation" : {
+      "intent" : "CANCEL",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 68,
+    "interpretation" : {
+      "intent" : "PICKUP",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : "fuera del bloque 5",
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 69,
+    "interpretation" : {
+      "intent" : "LOGISTICS",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 70,
+    "interpretation" : {
+      "intent" : "PAYMENT_NOTICE",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : "TRANSFER",
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 71,
+    "interpretation" : {
+      "intent" : "PAYMENT_NOTICE",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 72,
+    "interpretation" : {
+      "intent" : "LOGISTICS",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : "a mediodía",
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 73,
+    "interpretation" : {
+      "intent" : "LOGISTICS",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : "la plazoleta",
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 74,
+    "interpretation" : {
+      "intent" : "OTHER",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 75,
+    "interpretation" : {
+      "intent" : "OTHER",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 76,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 3,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 77,
+    "interpretation" : {
+      "intent" : "AVAILABILITY",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 78,
+    "interpretation" : {
+      "intent" : "AVAILABILITY",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 79,
+    "interpretation" : {
+      "intent" : "PRICE",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 80,
+    "interpretation" : {
+      "intent" : "PRICE",
+      "product" : null,
+      "quantity" : 4,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 81,
+    "interpretation" : {
+      "intent" : "PRODUCT_QUESTION",
+      "product" : "Nutella",
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 82,
+    "interpretation" : {
+      "intent" : "PRODUCT_QUESTION",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 83,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 2,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 84,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : "Vainilla con chips",
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 85,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 5,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 86,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : "Vainilla con chips",
+      "quantity" : 3,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 87,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : "la tarde",
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 88,
+    "interpretation" : {
+      "intent" : "LOGISTICS",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : "salon 302 del bloque 3",
+      "timeWindow" : "salgo a las 11",
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 89,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 2,
+      "fulfillment" : "PICKUP",
+      "location" : "la cancha",
+      "timeWindow" : "a las 5",
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 90,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : "null",
+      "quantity" : 3,
+      "fulfillment" : null,
+      "location" : "bloque 20 tipo 10",
+      "timeWindow" : "10 am",
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 91,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : "laboratorio de quimica",
+      "timeWindow" : "hasta las 4",
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 92,
+    "interpretation" : {
+      "intent" : "PAYMENT_NOTICE",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 93,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : "null",
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : true
+    }
+  }, {
+    "id" : 94,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 2,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : "el lunes",
+      "paymentMethod" : "TRANSFER",
+      "creditRequested" : true
+    }
+  }, {
+    "id" : 95,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 2,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : "TRANSFER",
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 96,
+    "interpretation" : {
+      "intent" : "PRICE",
+      "product" : null,
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : "CASH",
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 97,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 4,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : "TRANSFER",
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 98,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 60,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 99,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 22,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 100,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : "Red Velvet",
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 101,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : "Chocolate",
+      "quantity" : 2,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 102,
+    "interpretation" : {
+      "intent" : "CHANGE",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : "miercoles",
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 103,
+    "interpretation" : {
+      "intent" : "RESERVE",
+      "product" : null,
+      "quantity" : 4,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 104,
+    "interpretation" : {
+      "intent" : "CANCEL",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 105,
+    "interpretation" : {
+      "intent" : "OTHER",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 106,
+    "interpretation" : {
+      "intent" : "PICKUP",
+      "product" : null,
+      "quantity" : 1,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 107,
+    "interpretation" : {
+      "intent" : "PICKUP",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : "entrada",
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 108,
+    "interpretation" : {
+      "intent" : "PAYMENT_NOTICE",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : "TRANSFER",
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 109,
+    "interpretation" : {
+      "intent" : "PAYMENT_NOTICE",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : "con el portero del bloque 7",
+      "timeWindow" : null,
+      "paymentMethod" : "CASH",
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 110,
+    "interpretation" : {
+      "intent" : "LOGISTICS",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 111,
+    "interpretation" : {
+      "intent" : "LOGISTICS",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : "el coliseo a las 2",
+      "timeWindow" : "a las 2",
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 112,
+    "interpretation" : {
+      "intent" : "OTHER",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : "lunes",
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 113,
+    "interpretation" : {
+      "intent" : "PRICE",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  }, {
+    "id" : 114,
+    "interpretation" : {
+      "intent" : "PAYMENT_NOTICE",
+      "product" : null,
+      "quantity" : null,
+      "fulfillment" : null,
+      "location" : null,
+      "timeWindow" : null,
+      "paymentMethod" : null,
+      "creditRequested" : false
+    }
+  } ]
+}
