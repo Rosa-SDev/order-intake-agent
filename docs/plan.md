@@ -187,9 +187,9 @@ Numbers on wording nobody tuned for, with their noise, on two models
 - The project's author labelled a fifth of the set blind: 18 of 23 intents agree with the set, kappa
   0.70; quantity agrees on 19 of 23.
 - Agent: the two readings of an order differed once in run 2 and once in run 3 of `qwen2.5:7b`, on the
-  same message; Gemini had none in 36 compared orders in run 1. By the rule fixed in advance, the second
-  call stays, and [ADR-0005](adr/0005-agent-with-gated-tools.md) is amended to say so. No run left a
-  reservation confirmed or on credit. See the [report](agent-evaluation-report-v2.md).
+  same message; Gemini had none in its three runs, with 36, 39 and 40 compared orders. By the rule fixed
+  in advance, the second call stays, and [ADR-0005](adr/0005-agent-with-gated-tools.md) is amended to say
+  so. No run left a reservation confirmed or on credit. See the [report](agent-evaluation-report-v2.md).
 - Every run is its own invocation and writes its raw answers to `docs/evaluation-v2/`; the reports are
   written from those files with no model, and the scoring, the statistics and the rule have tests on
   made-up runs.
